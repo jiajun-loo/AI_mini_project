@@ -494,15 +494,15 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     [data-testid="stVerticalBlock"]{gap:.9rem!important}[data-testid="stHorizontalBlock"]{gap:.9rem!important}
     .st-key-ctrl_time_card [data-testid="stVerticalBlock"],.st-key-ctrl_sun_card [data-testid="stVerticalBlock"],.st-key-ctrl_temp_card [data-testid="stVerticalBlock"],.st-key-ctrl_noct_card [data-testid="stVerticalBlock"],.st-key-cycle_curve_card [data-testid="stVerticalBlock"]{gap:.2rem!important}
     __RIPPLE__
-    .top-nav-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;padding:.95rem 1.35rem;margin-bottom:1.15rem;box-shadow:0 3px 0 __SHADOW__}
+    .top-nav-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;padding:1.42rem 1.55rem;margin-bottom:1.15rem;box-shadow:0 3px 0 __SHADOW__}
     .nav-left,.nav-right{display:flex;align-items:center}.nav-left{justify-content:flex-start}.nav-right{justify-content:flex-end}
     .nav-logo-box{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:2px solid __BORDER__;background:__NAVBTN__;box-shadow:0 2px 0 __SHADOW__;flex-shrink:0}
-    .nav-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.38rem;margin:0 auto}
+    .nav-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.76rem;margin:0 auto}
     .nav-title{display:inline-flex;align-items:center;justify-content:center;gap:.72rem;font-family:'Outfit','Plus Jakarta Sans',sans-serif;font-size:1.42rem;line-height:1.12;text-transform:uppercase;white-space:nowrap}
     .nav-title-accent{font-weight:800;letter-spacing:.15em;color:__ACCENTTEXT__}
     .nav-title-pipe{color:__BORDER__;font-weight:400;font-size:1.28rem;line-height:1}
     .nav-title-main{font-weight:600;letter-spacing:.11em;color:__TEXT__}
-    .nav-rule{width:96px;height:1.5px;background:__BORDER__;border-radius:2px;opacity:.85}
+    .nav-rule{width:360px;max-width:82vw;height:1.5px;background:__BORDER__;border-radius:2px;opacity:.92}
     .nav-members{display:inline-flex;align-items:center;justify-content:center;gap:.68rem;font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:.74rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:__MUTED__;line-height:1.2;white-space:nowrap}
     .nav-pipe{color:__ACCENTTEXT__;font-weight:700;opacity:.8}
     @media(max-width:820px){.top-nav-shell{grid-template-columns:1fr;justify-items:center;gap:.65rem}.nav-left,.nav-right{justify-content:center}}

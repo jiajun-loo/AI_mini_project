@@ -341,8 +341,15 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     ripple_css = ""
     ripple_div = ""
     if emit_ripple:
-        ripple_css = """@keyframes vcRipple%s{0%{clip-path:circle(0%% at 28%% 45%%);opacity:.88}60%{opacity:.42}100%{clip-path:circle(150%% at 28%% 45%%);opacity:0}}#vc-ripple-%s{position:fixed;inset:0;pointer-events:none;z-index:9999;background:%s;animation:vcRipple%s .55s cubic-bezier(.22,1,.36,1) forwards}""" % (ripple_id, ripple_id, theme["ripple_bg"], ripple_id)
-        ripple_div = f'<div id="vc-ripple-{ripple_id}" aria-hidden="true"></div>'
+        rid = str(ripple_id)
+        rbg = theme["ripple_bg"]
+        ripple_css = (
+            "@keyframes vcRipple" + rid + "{0%{clip-path:circle(0% at 28% 45%);opacity:.88}"
+            "60%{opacity:.42}100%{clip-path:circle(150% at 28% 45%);opacity:0}}"
+            "#vc-ripple-" + rid + "{position:fixed;inset:0;pointer-events:none;z-index:9999;"
+            "background:" + rbg + ";animation:vcRipple" + rid + " .55s cubic-bezier(.22,1,.36,1) forwards}"
+        )
+        ripple_div = '<div id="vc-ripple-' + rid + '" aria-hidden="true"></div>'
 
     css = """
     <style>
@@ -353,7 +360,7 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     [data-testid="stVerticalBlock"]{gap:.9rem!important}
     [data-testid="stHorizontalBlock"]{gap:.9rem!important}
     .st-key-ctrl_time_card [data-testid="stVerticalBlock"],.st-key-ctrl_sun_card [data-testid="stVerticalBlock"],.st-key-ctrl_temp_card [data-testid="stVerticalBlock"],.st-key-ctrl_noct_card [data-testid="stVerticalBlock"],.st-key-cycle_curve_card [data-testid="stVerticalBlock"]{gap:.3rem!important}
-    %s
+    __RIPPLE__
     .top-nav-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;padding:.95rem 1.35rem;box-shadow:0 3px 0 __SHADOW__}
     .nav-left,.nav-right{display:flex;align-items:center}.nav-left{justify-content:flex-start}.nav-right{justify-content:flex-end}
     .nav-logo-box{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:2px solid __BORDER__;background:__NAVBTN__;box-shadow:0 2px 0 __SHADOW__;flex-shrink:0}
@@ -361,6 +368,7 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     .nav-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.56rem;font-weight:800;letter-spacing:-.02em;color:__TEXT__;line-height:1.15}.nav-title-accent{color:__ACCENTTEXT__}.nav-members{font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;color:__MUTED__;letter-spacing:.02em;line-height:1.25}
     @media(max-width:820px){.top-nav-shell{grid-template-columns:1fr;justify-items:center;gap:.65rem}.nav-left,.nav-right{justify-content:center}}
     .st-key-main_grid>[data-testid="stHorizontalBlock"]{align-items:stretch!important;gap:1.15rem!important}
+    .st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child,.st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child>[data-testid="stVerticalBlock"],.st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child .stElementContainer,.st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child [data-testid="stMarkdown"],.st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child [data-testid="stMarkdownContainer"]{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;height:100%!important}
     .solar-scene-frame{flex:1 1 auto;height:100%;min-height:520px;border:2px solid __BORDER__;border-radius:8px;overflow:hidden;background:__CARD__;box-shadow:0 3px 0 __SHADOW__;box-sizing:border-box}
     .st-key-ctrl_kpi1,.st-key-ctrl_kpi2,.st-key-ctrl_time_card,.st-key-ctrl_sun_card,.st-key-ctrl_temp_card,.st-key-ctrl_noct_card,.st-key-cycle_curve_card{background:__CARD__!important;border:2px solid __BORDER__!important;border-radius:8px!important;padding:.85rem 1.1rem!important;box-shadow:0 3px 0 __SHADOW__!important;margin:0!important;box-sizing:border-box!important}
     .st-key-ctrl_kpi1{border-color:__ACCENT__!important}
@@ -372,10 +380,30 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     [data-testid="stSliderThumbValue"]{display:none!important}[data-testid="stSlider"] [role="slider"]{background:__ACCENT__!important;border:2px solid __PRIMARYBORDER__!important;width:18px!important;height:18px!important;border-radius:4px!important}
     [data-testid="stCheckbox"] label,[data-testid="stCheckbox"] p{color:__TEXT__!important;font-size:.83rem!important;font-weight:500!important}
     </style>
-    """ % ripple_css
-    replacements={"__CANVAS__":theme["canvas"],"__TEXT__":theme["text"],"__MUTED__":theme["muted"],"__NAVBG__":theme["nav_bg"],"__BORDER__":theme["border"],"__SHADOW__":theme["shadow"],"__NAVBTN__":theme["nav_btn_bg"],"__ACCENTTEXT__":theme["accent_text"],"__CARD__":theme["card"],"__ACCENT__":theme["accent"],"__SECONDARYSOFT__":theme["secondary_soft"],"__SECONDARY__":theme["secondary"],"__CARDALT__":theme["card_alt"],"__ALERTSOFT__":theme["alert_soft"],"__ALERTTEXT__":theme["alert_text"],"__ALERT__":theme["alert"],"__PRIMARYBORDER__":theme["primary_border"]}
-    for key,value in replacements.items(): css=css.replace(key,value)
-    render_html(css+ripple_div)
+    """
+    replacements = {
+        "__RIPPLE__": ripple_css,
+        "__CANVAS__": theme["canvas"],
+        "__TEXT__": theme["text"],
+        "__MUTED__": theme["muted"],
+        "__NAVBG__": theme["nav_bg"],
+        "__BORDER__": theme["border"],
+        "__SHADOW__": theme["shadow"],
+        "__NAVBTN__": theme["nav_btn_bg"],
+        "__ACCENTTEXT__": theme["accent_text"],
+        "__CARD__": theme["card"],
+        "__ACCENT__": theme["accent"],
+        "__SECONDARYSOFT__": theme["secondary_soft"],
+        "__SECONDARY__": theme["secondary"],
+        "__CARDALT__": theme["card_alt"],
+        "__ALERTSOFT__": theme["alert_soft"],
+        "__ALERTTEXT__": theme["alert_text"],
+        "__ALERT__": theme["alert"],
+        "__PRIMARYBORDER__": theme["primary_border"],
+    }
+    for key, value in replacements.items():
+        css = css.replace(key, value)
+    render_html(css + ripple_div)
 render_html('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">')
 
 init_state()

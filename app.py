@@ -305,8 +305,11 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
         f'<text x="24" y="48" fill="{title_col}" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="800" letter-spacing="0.4">VOLTCAST TELEMETRY</text>'
         f'<text x="24" y="72" fill="{sub_col}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" letter-spacing="1.2">PLANT 1 · {time_str} HRS · {amb_temp:.1f}°C AIR</text>'
     )
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 584" width="100%" style="display:block; width:100%; height:auto;" shape-rendering="crispEdges">'+band_rects+celestial+landscape+panels+header+callouts+'</svg>'
-
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 584" width="100%" height="100%" '
+        'preserveAspectRatio="xMidYMid slice" style="display:block; width:100%; height:100%;" shape-rendering="crispEdges">'
+        + band_rects + celestial + landscape + panels + header + callouts + "</svg>"
+)
 
 def build_cycle_curve_svg(curve_kw, active_idx, time_str, active_kw, irrad, theme):
     w,h=560,212; pad_l,pad_r,pad_t,pad_b=50,18,14,30; plot_w=w-pad_l-pad_r; plot_h=h-pad_t-pad_b
@@ -334,30 +337,45 @@ def build_cycle_curve_svg(curve_kw, active_idx, time_str, active_kw, irrad, them
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%"><rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="{theme["plot_bg"]}" stroke="{theme["border"]}"/>{grid}{xt}<polygon points="{area}" fill="{theme["accent"]}" fill-opacity="0.18"/><polyline points="{poly}" fill="none" stroke="{theme["accent"]}" stroke-width="2.3"/><line x1="{ax:.1f}" y1="{sy(0):.1f}" x2="{ax:.1f}" y2="{ay:.1f}" stroke="{theme["alert"]}" stroke-dasharray="3 3"/><polygon points="{diamond}" fill="{theme["alert"]}" stroke="{theme["card"]}"/><title>Selected ({time_str}) — {active_kw:,.1f} kW</title>{night}</svg>'
 
 
-def inject_theme_css(theme,emit_ripple,ripple_id):
-    ripple_css=""; ripple_div=""
+def inject_theme_css(theme, emit_ripple, ripple_id):
+    ripple_css = ""
+    ripple_div = ""
     if emit_ripple:
-        ripple_css=f"@keyframes solarRadialReveal_{ripple_id}{{0%{{clip-path:circle(0% at 28% 45%);opacity:.88}}60%{{opacity:.42}}100%{{clip-path:circle(150% at 28% 45%);opacity:0}}}}#hg-ripple-{ripple_id}{{position:fixed;inset:0;pointer-events:none;z-index:9999;background:{theme['ripple_bg']};animation:solarRadialReveal_{ripple_id} .55s cubic-bezier(.22,1,.36,1) forwards;}}"
-        ripple_div=f'<div id="hg-ripple-{ripple_id}" aria-hidden="true"></div>'
-    render_html(f"""
+        ripple_css = """@keyframes vcRipple%s{0%{clip-path:circle(0%% at 28%% 45%%);opacity:.88}60%{opacity:.42}100%{clip-path:circle(150%% at 28%% 45%%);opacity:0}}#vc-ripple-%s{position:fixed;inset:0;pointer-events:none;z-index:9999;background:%s;animation:vcRipple%s .55s cubic-bezier(.22,1,.36,1) forwards}""" % (ripple_id, ripple_id, theme["ripple_bg"], ripple_id)
+        ripple_div = f'<div id="vc-ripple-{ripple_id}" aria-hidden="true"></div>'
+
+    css = """
     <style>
-    header[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],#MainMenu,footer{{display:none!important;height:0!important}}
-    html,body,[data-testid="stAppViewContainer"],[data-testid="stAppViewBlockContainer"],.stApp{{background-color:{theme['canvas']}!important;color:{theme['text']}!important;font-family:'Inter',sans-serif!important}}
-    section[data-testid="stMain"] [data-testid="stMainBlockContainer"],[data-testid="stMainBlockContainer"],.block-container{{padding-top:1.4rem!important;padding-bottom:2.2rem!important;padding-left:2.2rem!important;padding-right:2.2rem!important;max-width:1280px!important;margin:0 auto!important}}
-    [data-testid="stVerticalBlock"]{{gap:1.12rem!important}}
-    [data-testid="stHorizontalBlock"]{{gap:1.15rem!important}}
-    .st-key-ctrl_time_card [data-testid="stVerticalBlock"],.st-key-ctrl_sun_card [data-testid="stVerticalBlock"],.st-key-ctrl_temp_card [data-testid="stVerticalBlock"],.st-key-ctrl_noct_card [data-testid="stVerticalBlock"],.st-key-cycle_curve_card [data-testid="stVerticalBlock"]{{gap:.35rem!important}}
-    {ripple_css}
-    .top-nav-shell{{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:{theme['nav_bg']};border:2px solid {theme['border']};border-radius:8px;padding:1.05rem 1.4rem;margin-bottom:1.15rem;box-shadow:0 3px 0 {theme['shadow']}}}.nav-left,.nav-right{{display:flex;align-items:center}}.nav-left{{justify-content:flex-start}}.nav-right{{justify-content:flex-end}}.nav-center{{display:flex;flex-direction:column;align-items:center;text-align:center}}
-    .nav-logo-box{{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:2px solid {theme['border']};background:{theme['nav_btn_bg']};box-shadow:0 2px 0 {theme['shadow']};flex-shrink:0}}
-    .nav-title{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.52rem;font-weight:800;letter-spacing:-.02em;color:{theme['text']};line-height:1.18;margin-bottom:.28rem}}.nav-title-accent{{color:{theme['accent_text']}}}.nav-members{{font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;color:{theme['text']};opacity:.92;line-height:1.35;margin-bottom:.2rem}}.nav-course{{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:{theme['muted']};letter-spacing:.03em;line-height:1.3}}@media(max-width:820px){{.top-nav-shell{{grid-template-columns:1fr;justify-items:center;gap:.65rem}}.nav-left,.nav-right{{justify-content:center}}}}.pixel-card{{background:{theme['card']};border:2px solid {theme['border']};border-radius:8px;padding:1.0rem 1.18rem;box-shadow:0 3px 0 {theme['shadow']};box-sizing:border-box}}.pixel-card-accent{{border-color:{theme['accent']};box-shadow:0 3px 0 {theme['shadow']},0 0 12px {theme['accent_glow']}}}.pixel-kpi-equal{{height:126px;min-height:126px;display:flex;flex-direction:column;justify-content:space-between}}.pixel-card-label{{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:{theme['muted']};white-space:nowrap}}.kpi-row{{display:flex;align-items:baseline;white-space:nowrap}}.kpi-hero-num{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.95rem;font-weight:800;letter-spacing:-.02em;color:{theme['accent_text']};line-height:1.06}}.kpi-num{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.72rem;font-weight:700;color:{theme['text']};line-height:1.08}}.mono-unit{{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;margin-left:.32rem}}.pixel-kpi-sub{{font-size:.80rem;font-weight:500;color:{theme['muted']};white-space:nowrap}}.pixel-status-badge{{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.71rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:.18rem .52rem;border-radius:4px;white-space:nowrap}}.badge-normal{{background:{theme['secondary_soft']};color:{theme['secondary']};border:1px solid {theme['secondary']}}}.badge-night{{background:{theme['card_alt']};color:{theme['muted']};border:1px solid {theme['border']}}}.badge-alert{{background:{theme['alert_soft']};color:{theme['alert_text']};border:1px solid {theme['alert']}}}
-    .solar-scene-frame{{border:2px solid {theme['border']};border-radius:6px;overflow:hidden;background:{theme['card']};box-shadow:0 3px 0 {theme['shadow']}}}
-    .st-key-ctrl_time_card,.st-key-ctrl_sun_card,.st-key-ctrl_temp_card,.st-key-ctrl_noct_card,.st-key-cycle_curve_card{{background:{theme['card']}!important;border:2px solid {theme['border']}!important;border-radius:8px!important;padding:.9rem 1.15rem!important;box-shadow:0 3px 0 {theme['shadow']}!important;margin:0!important}}.ctrl-header{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.1rem}}.ctrl-title{{font-size:.83rem;font-weight:600;color:{theme['muted']}}}.ctrl-readout{{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:{theme['text']};white-space:nowrap}}
-    [data-testid="stSliderThumbValue"]{{display:none!important}}[data-testid="stSlider"] [role="slider"]{{background:{theme['accent']}!important;border:2px solid {theme['primary_border']}!important;width:18px!important;height:18px!important;border-radius:4px!important}}[data-testid="stCheckbox"] label,[data-testid="stCheckbox"] p{{color:{theme['text']}!important;font-size:.82rem!important;font-weight:500!important}}
-    </style>{ripple_div}
-    """)
-
-
+    header[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],#MainMenu,footer{display:none!important;height:0!important}
+    html,body,[data-testid="stAppViewContainer"],[data-testid="stAppViewBlockContainer"],.stApp{background-color:__CANVAS__!important;color:__TEXT__!important;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif!important}
+    section[data-testid="stMain"] [data-testid="stMainBlockContainer"],[data-testid="stMainBlockContainer"],.block-container{padding-top:1.25rem!important;padding-bottom:1.75rem!important;padding-left:2.2rem!important;padding-right:2.2rem!important;max-width:1280px!important;margin:0 auto!important}
+    [data-testid="stMarkdownContainer"] p{margin-bottom:0!important}
+    [data-testid="stVerticalBlock"]{gap:.9rem!important}
+    [data-testid="stHorizontalBlock"]{gap:.9rem!important}
+    .st-key-ctrl_time_card [data-testid="stVerticalBlock"],.st-key-ctrl_sun_card [data-testid="stVerticalBlock"],.st-key-ctrl_temp_card [data-testid="stVerticalBlock"],.st-key-ctrl_noct_card [data-testid="stVerticalBlock"],.st-key-cycle_curve_card [data-testid="stVerticalBlock"]{gap:.3rem!important}
+    %s
+    .top-nav-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;padding:.95rem 1.35rem;box-shadow:0 3px 0 __SHADOW__}
+    .nav-left,.nav-right{display:flex;align-items:center}.nav-left{justify-content:flex-start}.nav-right{justify-content:flex-end}
+    .nav-logo-box{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:2px solid __BORDER__;background:__NAVBTN__;box-shadow:0 2px 0 __SHADOW__;flex-shrink:0}
+    .nav-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.32rem}
+    .nav-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.56rem;font-weight:800;letter-spacing:-.02em;color:__TEXT__;line-height:1.15}.nav-title-accent{color:__ACCENTTEXT__}.nav-members{font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;color:__MUTED__;letter-spacing:.02em;line-height:1.25}
+    @media(max-width:820px){.top-nav-shell{grid-template-columns:1fr;justify-items:center;gap:.65rem}.nav-left,.nav-right{justify-content:center}}
+    .st-key-main_grid>[data-testid="stHorizontalBlock"]{align-items:stretch!important;gap:1.15rem!important}
+    .solar-scene-frame{flex:1 1 auto;height:100%;min-height:520px;border:2px solid __BORDER__;border-radius:8px;overflow:hidden;background:__CARD__;box-shadow:0 3px 0 __SHADOW__;box-sizing:border-box}
+    .st-key-ctrl_kpi1,.st-key-ctrl_kpi2,.st-key-ctrl_time_card,.st-key-ctrl_sun_card,.st-key-ctrl_temp_card,.st-key-ctrl_noct_card,.st-key-cycle_curve_card{background:__CARD__!important;border:2px solid __BORDER__!important;border-radius:8px!important;padding:.85rem 1.1rem!important;box-shadow:0 3px 0 __SHADOW__!important;margin:0!important;box-sizing:border-box!important}
+    .st-key-ctrl_kpi1{border-color:__ACCENT__!important}
+    .kpi-inner{height:88px;display:flex;flex-direction:column;justify-content:space-between}.kpi-inner-row{height:88px;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+    .pixel-card-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:__MUTED__;white-space:nowrap}.kpi-row{display:flex;align-items:baseline;white-space:nowrap}.kpi-hero-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.96rem;font-weight:800;color:__ACCENTTEXT__;line-height:1.06}.kpi-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.74rem;font-weight:700;color:__TEXT__;line-height:1.08}.mono-unit{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;margin-left:.34rem}.pixel-kpi-sub{font-size:.80rem;color:__MUTED__;white-space:nowrap}
+    .pixel-status-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;text-transform:uppercase;padding:.24rem .62rem;border-radius:5px;white-space:nowrap}.badge-normal{background:__SECONDARYSOFT__;color:__SECONDARY__;border:1px solid __SECONDARY__}.badge-night{background:__CARDALT__;color:__MUTED__;border:1px solid __BORDER__}.badge-alert{background:__ALERTSOFT__;color:__ALERTTEXT__;border:1px solid __ALERT__}
+    .ctrl-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.15rem}.ctrl-title{font-size:.84rem;font-weight:600;color:__MUTED__}.ctrl-readout{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:__TEXT__;white-space:nowrap}
+    .page-footer{padding:.72rem 1.25rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;box-shadow:0 3px 0 __SHADOW__;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;color:__MUTED__;letter-spacing:.03em}
+    [data-testid="stSliderThumbValue"]{display:none!important}[data-testid="stSlider"] [role="slider"]{background:__ACCENT__!important;border:2px solid __PRIMARYBORDER__!important;width:18px!important;height:18px!important;border-radius:4px!important}
+    [data-testid="stCheckbox"] label,[data-testid="stCheckbox"] p{color:__TEXT__!important;font-size:.83rem!important;font-weight:500!important}
+    </style>
+    """ % ripple_css
+    replacements={"__CANVAS__":theme["canvas"],"__TEXT__":theme["text"],"__MUTED__":theme["muted"],"__NAVBG__":theme["nav_bg"],"__BORDER__":theme["border"],"__SHADOW__":theme["shadow"],"__NAVBTN__":theme["nav_btn_bg"],"__ACCENTTEXT__":theme["accent_text"],"__CARD__":theme["card"],"__ACCENT__":theme["accent"],"__SECONDARYSOFT__":theme["secondary_soft"],"__SECONDARY__":theme["secondary"],"__CARDALT__":theme["card_alt"],"__ALERTSOFT__":theme["alert_soft"],"__ALERTTEXT__":theme["alert_text"],"__ALERT__":theme["alert"],"__PRIMARYBORDER__":theme["primary_border"]}
+    for key,value in replacements.items(): css=css.replace(key,value)
+    render_html(css+ripple_div)
 render_html('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">')
 
 init_state()
@@ -379,43 +397,43 @@ render_html(
     f"""
     <div class="top-nav-shell">
         <div class="nav-left"><div class="nav-logo-box">{logo_svg(theme)}</div></div>
-        <div class="nav-center">
-            <div class="nav-title"><span class="nav-title-accent">VoltCast</span> · Solar PV Power Forecaster</div>
-            <div class="nav-members">Loo Jia Jun &nbsp;&bull;&nbsp; Kok Kar Leong &nbsp;&bull;&nbsp; Boey Zhong Han</div>
-            <div class="nav-course">SMJE 3203 Artificial Intelligence (MJIIT, UTM · Sem I 2026/2027)</div>
-        </div>
+        <div class="nav-center"><div class="nav-title"><span class="nav-title-accent">VoltCast</span> &middot; Solar PV Power Forecaster</div><div class="nav-members">Boey Zhong Han &nbsp;&bull;&nbsp; Kok Kar Leong &nbsp;&bull;&nbsp; Loo Jia Jun</div></div>
         <div class="nav-right"><span class="pixel-status-badge {theme['status_cls']}">{html.escape(theme['status_label'])}</span></div>
     </div>
     """
 )
-left_col,right_col=st.columns((1.0,1.0),gap="large")
-with left_col:
-    scene_svg=build_solar_scene_svg(predicted_kw,irrad,amb_temp,mod_temp,time_str,is_night,theme)
-    render_html(f'<div class="solar-scene-frame">{scene_svg}</div>')
-with right_col:
-    kpi1,kpi2=st.columns(2,gap="medium")
-    with kpi1:
-        cap_note=f"{pct_capacity:.1f}% of 29.0 MW capacity" if predicted_kw>0 else "0.0% capacity (Night Standby)"
-        render_html(f'<div class="pixel-card pixel-card-accent pixel-kpi-equal"><div class="pixel-card-label">Predicted Power Generated</div><div class="kpi-row"><span class="kpi-hero-num">{predicted_kw:,.1f}</span><span class="mono-unit" style="color:{theme["accent_text"]}">kW</span></div><div class="pixel-kpi-sub">{html.escape(cap_note)}</div></div>')
-    with kpi2:
-        thermo=thermometer_svg(mod_temp,theme)
-        render_html(f'<div class="pixel-card pixel-kpi-equal" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;min-width:0"><div class="pixel-card-label">Panel Temperature</div><div class="kpi-row"><span class="kpi-num">{mod_temp:.1f}</span><span class="mono-unit" style="color:{theme["muted"]}">&deg;C</span></div><div><span class="pixel-status-badge {theme["status_cls"]}">{html.escape(theme["status_label"])}</span></div></div>{thermo}</div>')
-    with st.container(key="ctrl_time_card"):
-        render_html(f'<div class="ctrl-header"><span class="ctrl-title">Time of Day</span><span class="ctrl-readout">{time_str}</span></div>')
-        st.select_slider("Time of Day",options=TIME_SLOTS,key="hg_time",label_visibility="collapsed")
-    c_sun,c_temp=st.columns(2,gap="medium")
-    with c_sun:
-        with st.container(key="ctrl_sun_card"):
-            render_html(f'<div class="ctrl-header"><span class="ctrl-title">Sunlight Irradiance</span><span class="ctrl-readout">{irrad:.2f} kW/m²</span></div>')
-            st.slider("Sunlight Irradiance",min_value=0.00,max_value=1.30,step=.01,key="hg_irrad",label_visibility="collapsed")
-    with c_temp:
-        with st.container(key="ctrl_temp_card"):
-            render_html(f'<div class="ctrl-header"><span class="ctrl-title">Ambient Air Temp</span><span class="ctrl-readout">{amb_temp:.1f} °C</span></div>')
-            st.slider("Ambient Air Temp",min_value=15.0,max_value=45.0,step=.5,key="hg_amb",label_visibility="collapsed")
-    with st.container(key="ctrl_noct_card"):
-        st.toggle("Auto-calculate panel temperature from sunlight & air temp (NOCT physics)",key="hg_noct")
-        if not use_noct:
-            render_html(f'<div class="ctrl-header" style="margin-top:.25rem"><span class="ctrl-title">Manual Panel Temp</span><span class="ctrl-readout">{float(st.session_state["hg_mod"]):.1f} °C</span></div>')
-            st.slider("Manual Panel Temp",min_value=15.0,max_value=75.0,step=.5,key="hg_mod",label_visibility="collapsed")
-    with st.container(key="cycle_curve_card"):
-        render_html('<div class="ctrl-header" style="margin-bottom:.35rem"><span class="pixel-card-label">24-Hour Power Generation Curve</span>'+f'<span class="ctrl-readout" style="font-size:.78rem;color:{theme["muted"]}">Selected: {time_str} ({predicted_kw:,.1f} kW)</span></div>'+build_cycle_curve_svg(curve_kw,active_slot_idx,time_str,predicted_kw,irrad,theme))
+with st.container(key="main_grid"):
+    left_col, right_col = st.columns((1.0, 1.0), gap="medium")
+    with left_col:
+        scene_svg = build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_night, theme)
+        render_html(f'<div class="solar-scene-frame">{scene_svg}</div>')
+    with right_col:
+        kpi1, kpi2 = st.columns(2, gap="small")
+        with kpi1:
+            cap_note = f"{pct_capacity:.1f}% of 29.0 MW capacity" if predicted_kw > 0.0 else "0.0% capacity (Night Standby)"
+            with st.container(key="ctrl_kpi1"):
+                render_html(f'''<div class="kpi-inner"><div class="pixel-card-label">Predicted Power Generated</div><div class="kpi-row"><span class="kpi-hero-num">{predicted_kw:,.1f}</span><span class="mono-unit" style="color:{theme['accent_text']};">kW</span></div><div class="pixel-kpi-sub">{html.escape(cap_note)}</div></div>''')
+        with kpi2:
+            thermo = thermometer_svg(mod_temp, theme)
+            with st.container(key="ctrl_kpi2"):
+                render_html(f'''<div class="kpi-inner-row"><div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;min-width:0"><div class="pixel-card-label">Panel Temperature</div><div class="kpi-row"><span class="kpi-num">{mod_temp:.1f}</span><span class="mono-unit" style="color:{theme['muted']};">&deg;C</span></div><div><span class="pixel-status-badge {theme['status_cls']}">{html.escape(theme['status_label'])}</span></div></div>{thermo}</div>''')
+        with st.container(key="ctrl_time_card"):
+            render_html(f'<div class="ctrl-header"><span class="ctrl-title">Time of Day</span><span class="ctrl-readout">{time_str}</span></div>')
+            st.select_slider("Time of Day", options=TIME_SLOTS, key="hg_time", label_visibility="collapsed")
+        c_sun, c_temp = st.columns(2, gap="small")
+        with c_sun:
+            with st.container(key="ctrl_sun_card"):
+                render_html(f'<div class="ctrl-header"><span class="ctrl-title">Sunlight Irradiance</span><span class="ctrl-readout">{irrad:.2f} kW/m²</span></div>')
+                st.slider("Sunlight Irradiance", min_value=0.00, max_value=1.30, step=0.01, key="hg_irrad", label_visibility="collapsed")
+        with c_temp:
+            with st.container(key="ctrl_temp_card"):
+                render_html(f'<div class="ctrl-header"><span class="ctrl-title">Ambient Air Temp</span><span class="ctrl-readout">{amb_temp:.1f} °C</span></div>')
+                st.slider("Ambient Air Temp", min_value=15.0, max_value=45.0, step=0.5, key="hg_amb", label_visibility="collapsed")
+        with st.container(key="ctrl_noct_card"):
+            st.toggle("Auto-calculate panel temperature from sunlight & air temp (NOCT physics)", key="hg_noct")
+            if not use_noct:
+                render_html(f'<div class="ctrl-header" style="margin-top:0.35rem"><span class="ctrl-title">Manual Panel Temp</span><span class="ctrl-readout">{float(st.session_state["hg_mod"]):.1f} °C</span></div>')
+                st.slider("Manual Panel Temp", min_value=15.0, max_value=75.0, step=0.5, key="hg_mod", label_visibility="collapsed")
+        with st.container(key="cycle_curve_card"):
+            render_html('<div class="ctrl-header" style="margin-bottom:0.4rem"><span class="pixel-card-label">24-Hour Power Generation Curve</span>'+f'<span class="ctrl-readout" style="font-size:0.78rem;color:{theme["muted"]}">Selected: {time_str} ({predicted_kw:,.1f} kW)</span></div>'+build_cycle_curve_svg(curve_kw,active_slot_idx,time_str,predicted_kw,irrad,theme))
+render_html('<div class="page-footer">SMJE 3203 Artificial Intelligence (MJIIT, UTM &middot; Sem I 2026/2027)</div>')

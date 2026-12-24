@@ -291,8 +291,20 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
 
     panels="".join((pv_panel(38,326,68,28,8),pv_panel(118,314,68,28,8),pv_panel(198,302,68,28,8),pv_panel(58,372,82,34,10),pv_panel(154,358,82,34,10),pv_panel(250,344,82,34,10),pv_panel(98,426,100,42,12),pv_panel(214,410,100,42,12),pv_panel(330,394,94,40,12)))
     out_label=f"Output: {predicted_kw:,.1f} kW"; sun_label=f"Sunlight: {irrad:.2f} kW/m²"; pill_bg=theme["card"]
-    callouts=(f'<polyline points="154,328 178,256 204,256" fill="none" stroke="{line_col}" stroke-width="2"/><rect x="150" y="324" width="7" height="7" fill="{theme["accent"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/><rect x="204" y="237" width="204" height="36" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["accent"]}" stroke-width="2"/><text x="216" y="260" fill="{theme["accent_text"]}" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700">{out_label}</text><polyline points="274,436 292,492 304,492" fill="none" stroke="{line_col}" stroke-width="2"/><rect x="270" y="432" width="7" height="7" fill="{theme["secondary"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/><rect x="304" y="474" width="164" height="36" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["secondary"]}" stroke-width="2"/><text x="315" y="497" fill="{theme["text"]}" font-family="'JetBrains Mono', monospace" font-size="12.5" font-weight="600">{sun_label}</text>')
-    header=(f'<text x="24" y="48" fill="{title_col}" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="800" letter-spacing="0.4">HELIOGRID TELEMETRY</text><text x="24" y="72" fill="{sub_col}" font-family="'JetBrains Mono', monospace" font-size="12.5" font-weight="600" letter-spacing="1.2">PLANT 1 · {time_str} HRS · {amb_temp:.1f}°C AIR</text>')
+    callouts = (
+        f'<polyline points="154,328 178,256 204,256" fill="none" stroke="{line_col}" stroke-width="2"/>'
+        f'<rect x="150" y="324" width="7" height="7" fill="{theme["accent"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/>'
+        f'<rect x="204" y="237" width="204" height="36" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["accent"]}" stroke-width="2"/>'
+        f'<text x="216" y="260" fill="{theme["accent_text"]}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">{out_label}</text>'
+        f'<polyline points="274,436 292,492 304,492" fill="none" stroke="{line_col}" stroke-width="2"/>'
+        f'<rect x="270" y="432" width="7" height="7" fill="{theme["secondary"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/>'
+        f'<rect x="304" y="474" width="164" height="36" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["secondary"]}" stroke-width="2"/>'
+        f'<text x="315" y="497" fill="{theme["text"]}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">{sun_label}</text>'
+    )
+    header = (
+        f'<text x="24" y="48" fill="{title_col}" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="800" letter-spacing="0.4">HELIOGRID TELEMETRY</text>'
+        f'<text x="24" y="72" fill="{sub_col}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" letter-spacing="1.2">PLANT 1 · {time_str} HRS · {amb_temp:.1f}°C AIR</text>'
+    )
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 536" width="100%" style="display:block; width:100%; height:auto;" shape-rendering="crispEdges">'+band_rects+celestial+landscape+panels+header+callouts+'</svg>'
 
 

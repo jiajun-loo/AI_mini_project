@@ -361,7 +361,7 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     [data-testid="stHorizontalBlock"]{gap:.9rem!important}
     .st-key-ctrl_time_card [data-testid="stVerticalBlock"],.st-key-ctrl_sun_card [data-testid="stVerticalBlock"],.st-key-ctrl_temp_card [data-testid="stVerticalBlock"],.st-key-ctrl_noct_card [data-testid="stVerticalBlock"],.st-key-cycle_curve_card [data-testid="stVerticalBlock"]{gap:.3rem!important}
     __RIPPLE__
-    .top-nav-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;padding:.95rem 1.35rem;box-shadow:0 3px 0 __SHADOW__}
+    .top-nav-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;padding:.95rem 1.35rem;margin-bottom:1.15rem;box-shadow:0 3px 0 __SHADOW__}
     .nav-left,.nav-right{display:flex;align-items:center}.nav-left{justify-content:flex-start}.nav-right{justify-content:flex-end}
     .nav-logo-box{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:2px solid __BORDER__;background:__NAVBTN__;box-shadow:0 2px 0 __SHADOW__;flex-shrink:0}
     .nav-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.32rem}
@@ -376,7 +376,7 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     .pixel-card-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:__MUTED__;white-space:nowrap}.kpi-row{display:flex;align-items:baseline;white-space:nowrap}.kpi-hero-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.96rem;font-weight:800;color:__ACCENTTEXT__;line-height:1.06}.kpi-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.74rem;font-weight:700;color:__TEXT__;line-height:1.08}.mono-unit{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;margin-left:.34rem}.pixel-kpi-sub{font-size:.80rem;color:__MUTED__;white-space:nowrap}
     .pixel-status-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;text-transform:uppercase;padding:.24rem .62rem;border-radius:5px;white-space:nowrap}.badge-normal{background:__SECONDARYSOFT__;color:__SECONDARY__;border:1px solid __SECONDARY__}.badge-night{background:__CARDALT__;color:__MUTED__;border:1px solid __BORDER__}.badge-alert{background:__ALERTSOFT__;color:__ALERTTEXT__;border:1px solid __ALERT__}
     .ctrl-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.15rem}.ctrl-title{font-size:.84rem;font-weight:600;color:__MUTED__}.ctrl-readout{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:__TEXT__;white-space:nowrap}
-    .page-footer{padding:.72rem 1.25rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;box-shadow:0 3px 0 __SHADOW__;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;color:__MUTED__;letter-spacing:.03em}
+    .page-footer{margin-top:1.15rem;padding:.72rem 1.25rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;box-shadow:0 3px 0 __SHADOW__;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;color:__MUTED__;letter-spacing:.03em}
     [data-testid="stSliderThumbValue"]{display:none!important}[data-testid="stSlider"] [role="slider"]{background:__ACCENT__!important;border:2px solid __PRIMARYBORDER__!important;width:18px!important;height:18px!important;border-radius:4px!important}
     [data-testid="stCheckbox"] label,[data-testid="stCheckbox"] p{color:__TEXT__!important;font-size:.83rem!important;font-weight:500!important}
     </style>
@@ -443,8 +443,28 @@ with st.container(key="main_grid"):
                 render_html(f'''<div class="kpi-inner"><div class="pixel-card-label">Predicted Power Generated</div><div class="kpi-row"><span class="kpi-hero-num">{predicted_kw:,.1f}</span><span class="mono-unit" style="color:{theme['accent_text']};">kW</span></div><div class="pixel-kpi-sub">{html.escape(cap_note)}</div></div>''')
         with kpi2:
             thermo = thermometer_svg(mod_temp, theme)
+            temp_delta = max(0.0, mod_temp - amb_temp)
+            temp_sub = (
+                f"+{temp_delta:.1f} °C above air temp"
+                if temp_delta > 0.05
+                else f"Ambient equilibrium ({amb_temp:.1f} °C)"
+            )
             with st.container(key="ctrl_kpi2"):
-                render_html(f'''<div class="kpi-inner-row"><div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;min-width:0"><div class="pixel-card-label">Panel Temperature</div><div class="kpi-row"><span class="kpi-num">{mod_temp:.1f}</span><span class="mono-unit" style="color:{theme['muted']};">&deg;C</span></div><div><span class="pixel-status-badge {theme['status_cls']}">{html.escape(theme['status_label'])}</span></div></div>{thermo}</div>''')
+                render_html(
+                    f"""
+                    <div class="kpi-inner-row">
+                        <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%; min-width:0;">
+                            <div class="pixel-card-label">Panel Temperature</div>
+                            <div class="kpi-row">
+                                <span class="kpi-num">{mod_temp:.1f}</span>
+                                <span class="mono-unit" style="color:{theme['muted']};">&deg;C</span>
+                            </div>
+                            <div class="pixel-kpi-sub">{html.escape(temp_sub)}</div>
+                        </div>
+                        {thermo}
+                    </div>
+                    """
+                )
         with st.container(key="ctrl_time_card"):
             render_html(f'<div class="ctrl-header"><span class="ctrl-title">Time of Day</span><span class="ctrl-readout">{time_str}</span></div>')
             st.select_slider("Time of Day", options=TIME_SLOTS, key="hg_time", label_visibility="collapsed")

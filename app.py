@@ -496,8 +496,14 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     .top-nav-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;padding:.95rem 1.35rem;margin-bottom:1.15rem;box-shadow:0 3px 0 __SHADOW__}
     .nav-left,.nav-right{display:flex;align-items:center}.nav-left{justify-content:flex-start}.nav-right{justify-content:flex-end}
     .nav-logo-box{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:2px solid __BORDER__;background:__NAVBTN__;box-shadow:0 2px 0 __SHADOW__;flex-shrink:0}
-    .nav-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.32rem}
-    .nav-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.56rem;font-weight:800;letter-spacing:-.02em;color:__TEXT__;line-height:1.15}.nav-title-accent{color:__ACCENTTEXT__}.nav-members{font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;color:__MUTED__;letter-spacing:.02em;line-height:1.25}
+    .nav-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.38rem;margin:0 auto}
+    .nav-title{display:inline-flex;align-items:center;justify-content:center;gap:.72rem;font-family:'Outfit','Plus Jakarta Sans',sans-serif;font-size:1.42rem;line-height:1.12;text-transform:uppercase;white-space:nowrap}
+    .nav-title-accent{font-weight:800;letter-spacing:.15em;color:__ACCENTTEXT__}
+    .nav-title-pipe{color:__BORDER__;font-weight:400;font-size:1.28rem;line-height:1}
+    .nav-title-main{font-weight:600;letter-spacing:.11em;color:__TEXT__}
+    .nav-rule{width:96px;height:1.5px;background:__BORDER__;border-radius:2px;opacity:.85}
+    .nav-members{display:inline-flex;align-items:center;justify-content:center;gap:.68rem;font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:.74rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:__MUTED__;line-height:1.2;white-space:nowrap}
+    .nav-pipe{color:__ACCENTTEXT__;font-weight:700;opacity:.8}
     @media(max-width:820px){.top-nav-shell{grid-template-columns:1fr;justify-items:center;gap:.65rem}.nav-left,.nav-right{justify-content:center}}
     .st-key-main_grid [data-testid="stHorizontalBlock"]:first-of-type{align-items:stretch!important;gap:1.15rem!important}
     .solar-scene-frame{position:relative;flex:1 1 auto!important;width:100%;height:782px!important;min-height:782px;border:2px solid __BORDER__;border-radius:8px;overflow:hidden;background:__CARD__;box-shadow:0 3px 0 __SHADOW__;box-sizing:border-box}.solar-scene-frame svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important}
@@ -533,7 +539,14 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     replacements={"__RIPPLE__":ripple_css,"__CANVAS__":theme["canvas"],"__TEXT__":theme["text"],"__MUTED__":theme["muted"],"__NAVBG__":theme["nav_bg"],"__BORDER__":theme["border"],"__SHADOW__":theme["shadow"],"__NAVBTN__":theme["nav_btn_bg"],"__ACCENTTEXT__":theme["accent_text"],"__ACCENTSOFT__":theme["accent_soft"],"__CARD__":theme["card"],"__ACCENT__":theme["accent"],"__SECONDARYSOFT__":theme["secondary_soft"],"__SECONDARY__":theme["secondary"],"__CARDALT__":theme["card_alt"],"__ALERTSOFT__":theme["alert_soft"],"__ALERTTEXT__":theme["alert_text"],"__ALERT__":theme["alert"],"__PRIMARYBORDER__":theme["primary_border"],"__TRACK__":track_col}
     for key,value in replacements.items(): css=css.replace(key,value)
     render_html(css+ripple_div)
-render_html('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">')
+render_html(
+    '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
+    '&family=JetBrains+Mono:wght@500;600;700'
+    '&family=Outfit:wght@600;700;800'
+    '&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">'
+)
 
 init_state()
 net,x_mean,x_scale,y_mean,y_scale=load_engine()
@@ -583,7 +596,21 @@ render_html(
             <button type="button" id="vc-tab-dash" class="nav-tab-btn active" title="Solar Power Forecaster">{logo_svg(theme)}</button>
             <button type="button" id="vc-tab-ai" class="nav-tab-btn" title="AI Assistant">{ai_icon_svg(theme)}</button>
         </div>
-        <div class="nav-center"><div class="nav-title"><span class="nav-title-accent">VoltCast</span> &middot; Solar PV Power Forecaster</div><div class="nav-members">Boey Zhong Han &nbsp;&bull;&nbsp; Kok Kar Leong &nbsp;&bull;&nbsp; Loo Jia Jun</div></div>
+        <div class="nav-center">
+            <div class="nav-title">
+                <span class="nav-title-accent">VOLTCAST</span>
+                <span class="nav-title-pipe">|</span>
+                <span class="nav-title-main">SOLAR PV POWER FORECASTER</span>
+            </div>
+            <div class="nav-rule"></div>
+            <div class="nav-members">
+                <span>BOEY ZHONG HAN</span>
+                <span class="nav-pipe">|</span>
+                <span>KOK KAR LEONG</span>
+                <span class="nav-pipe">|</span>
+                <span>LOO JIA JUN</span>
+            </div>
+        </div>
         <div class="nav-right"><span class="pixel-status-badge {theme['status_cls']}">{html.escape(theme['status_label'])}</span></div>
     </div>
     """

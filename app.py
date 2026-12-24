@@ -8,7 +8,7 @@ import torch
 import torch.nn as nn
 
 st.set_page_config(
-    page_title="HelioGrid · Plant 1 PV Telemetry",
+    page_title="VoltCast · Solar PV Power Forecaster",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -101,7 +101,7 @@ THEMES = {
 }
 
 
-class HelioGridNet(nn.Module):
+class VoltCastNet(nn.Module):
     def __init__(self):
         super().__init__()
         self.network = nn.Sequential(
@@ -120,7 +120,7 @@ def load_engine():
     model_path = os.path.join(base_dir, "models", "solar_ann_model.pth")
     scaler_path = os.path.join(base_dir, "models", "solar_scalers.pkl")
 
-    net = HelioGridNet()
+    net = VoltCastNet()
     weights = torch.load(model_path, map_location="cpu", weights_only=True)
     net.load_state_dict(weights)
     net.eval()
@@ -263,7 +263,7 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
         hill_far,hill_mid,hill_near,hill_stripe="#D4A847","#6FA342","#487B32","#84B84E"
         title_col,sub_col="#1E293B","#475569"; panel_base,panel_glint,panel_frame,line_col="#1D3B60","#5DADE2","#E2E8F0","#1E293B"
 
-    band_h=56
+    band_h=62
     band_rects="".join(f'<rect x="0" y="{idx*band_h}" width="480" height="{band_h+2}" fill="{col}"/>' for idx,col in enumerate(sky_bands))
     if is_night:
         stars=((38,34,4),(92,62,3),(156,28,4),(218,52,3),(264,24,4),(308,70,3),(344,34,4),(442,46,3),(420,148,3),(280,118,3),(188,132,3),(62,146,3),(332,140,4),(452,110,3))
@@ -276,7 +276,7 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
         clouds='<rect x="286" y="78" width="98" height="22" fill="#E2E8F0"/><rect x="304" y="64" width="58" height="18" fill="#F8FAFC"/><rect x="188" y="122" width="78" height="16" fill="#E2E8F0" opacity="0.9"/><rect x="204" y="110" width="42" height="14" fill="#F8FAFC" opacity="0.9"/>' if mode=="cloudy" else ""
         celestial=(f'<polygon points="388,78 180,0 248,0" fill="{sun_core}" opacity="{ray_op}"/><polygon points="388,78 38,0 112,0" fill="{sun_core}" opacity="{ray_op}"/><polygon points="388,78 0,88 0,156" fill="{sun_core}" opacity="{ray_op}"/><polygon points="388,78 480,174 480,236" fill="{sun_core}" opacity="{ray_op}"/>'f'<rect x="356" y="44" width="64" height="64" fill="{sun_halo}" opacity="0.45"/><rect x="364" y="52" width="48" height="48" fill="{sun_halo}"/><rect x="370" y="46" width="36" height="60" fill="{sun_halo}"/><rect x="358" y="58" width="60" height="36" fill="{sun_halo}"/><rect x="370" y="58" width="36" height="36" fill="{sun_core}"/><rect x="376" y="52" width="24" height="48" fill="{sun_core}"/><rect x="364" y="64" width="48" height="24" fill="{sun_core}"/>'+clouds)
 
-    landscape=(f'<polygon points="0,262 64,238 144,244 224,264 312,240 402,226 480,244 480,536 0,536" fill="{hill_far}"/><polygon points="270,270 350,244 435,242 480,256 480,280 395,266 310,282" fill="{hill_stripe}" opacity="0.5"/><polygon points="0,278 92,252 186,258 286,286 382,278 480,302 480,536 0,536" fill="{hill_mid}"/><polygon points="0,298 100,274 212,288 316,314 480,328 480,350 300,336 180,310 70,304 0,318" fill="{hill_stripe}" opacity="0.65"/><polygon points="0,338 126,326 266,344 396,350 480,364 480,536 0,536" fill="{hill_near}"/><rect x="18" y="446" width="14" height="9" fill="{hill_mid}"/><rect x="34" y="456" width="18" height="11" fill="{hill_stripe}"/><rect x="440" y="464" width="16" height="9" fill="{hill_mid}"/>')
+    landscape=(f'<polygon points="0,262 64,238 144,244 224,264 312,240 402,226 480,244 480,584 0,584" fill="{hill_far}"/><polygon points="270,270 350,244 435,242 480,256 480,280 395,266 310,282" fill="{hill_stripe}" opacity="0.5"/><polygon points="0,278 92,252 186,258 286,286 382,278 480,302 480,584 0,584" fill="{hill_mid}"/><polygon points="0,298 100,274 212,288 316,314 480,328 480,350 300,336 180,310 70,304 0,318" fill="{hill_stripe}" opacity="0.65"/><polygon points="0,338 126,326 266,344 396,350 480,364 480,584 0,584" fill="{hill_near}"/><rect x="18" y="446" width="14" height="9" fill="{hill_mid}"/><rect x="34" y="456" width="18" height="11" fill="{hill_stripe}"/><rect x="440" y="464" width="16" height="9" fill="{hill_mid}"/>')
 
     def pv_panel(x,y,w,h,skew):
         p1,p2,p3,p4=f"{x},{y}",f"{x+w},{y-skew}",f"{x+w+18},{y+h-skew}",f"{x+18},{y+h}"
@@ -302,10 +302,10 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
         f'<text x="315" y="497" fill="{theme["text"]}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">{sun_label}</text>'
     )
     header = (
-        f'<text x="24" y="48" fill="{title_col}" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="800" letter-spacing="0.4">HELIOGRID TELEMETRY</text>'
+        f'<text x="24" y="48" fill="{title_col}" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="800" letter-spacing="0.4">VOLTCAST TELEMETRY</text>'
         f'<text x="24" y="72" fill="{sub_col}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" letter-spacing="1.2">PLANT 1 · {time_str} HRS · {amb_temp:.1f}°C AIR</text>'
     )
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 536" width="100%" style="display:block; width:100%; height:auto;" shape-rendering="crispEdges">'+band_rects+celestial+landscape+panels+header+callouts+'</svg>'
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 584" width="100%" style="display:block; width:100%; height:auto;" shape-rendering="crispEdges">'+band_rects+celestial+landscape+panels+header+callouts+'</svg>'
 
 
 def build_cycle_curve_svg(curve_kw, active_idx, time_str, active_kw, irrad, theme):
@@ -343,13 +343,16 @@ def inject_theme_css(theme,emit_ripple,ripple_id):
     <style>
     header[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],#MainMenu,footer{{display:none!important;height:0!important}}
     html,body,[data-testid="stAppViewContainer"],[data-testid="stAppViewBlockContainer"],.stApp{{background-color:{theme['canvas']}!important;color:{theme['text']}!important;font-family:'Inter',sans-serif!important}}
-    section[data-testid="stMain"] [data-testid="stMainBlockContainer"],[data-testid="stMainBlockContainer"],.block-container{{padding-top:1rem!important;padding-bottom:1.4rem!important;padding-left:2rem!important;padding-right:2rem!important;max-width:1280px!important;margin:0 auto!important}}
-    [data-testid="stVerticalBlock"]{{gap:.65rem!important}}{ripple_css}
-    .top-nav-shell{{display:flex;align-items:center;justify-content:space-between;background:{theme['nav_bg']};border:2px solid {theme['border']};border-radius:8px;padding:.58rem 1.05rem;margin-bottom:.25rem;box-shadow:0 3px 0 {theme['shadow']}}}
-    .nav-brand{{display:flex;align-items:center;gap:.78rem}}.nav-logo-box{{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:7px;border:2px solid {theme['border']};background:{theme['nav_btn_bg']};box-shadow:0 2px 0 {theme['shadow']};flex-shrink:0}}.nav-title{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.06rem;font-weight:800;color:{theme['text']};line-height:1.18}}.nav-sub{{font-family:'JetBrains Mono',monospace;font-size:.73rem;color:{theme['muted']};letter-spacing:.02em}}
-    .pixel-card{{background:{theme['card']};border:2px solid {theme['border']};border-radius:6px;padding:.88rem 1.05rem;box-shadow:0 3px 0 {theme['shadow']};box-sizing:border-box}}.pixel-card-accent{{border-color:{theme['accent']};box-shadow:0 3px 0 {theme['shadow']},0 0 12px {theme['accent_glow']}}}.pixel-kpi-equal{{height:118px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}}.pixel-card-label{{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:{theme['muted']};white-space:nowrap}}.kpi-row{{display:flex;align-items:baseline;white-space:nowrap}}.kpi-hero-num{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.95rem;font-weight:800;letter-spacing:-.02em;color:{theme['accent_text']};line-height:1.06}}.kpi-num{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.72rem;font-weight:700;color:{theme['text']};line-height:1.08}}.mono-unit{{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;margin-left:.32rem}}.pixel-kpi-sub{{font-size:.80rem;font-weight:500;color:{theme['muted']};white-space:nowrap}}.pixel-status-badge{{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.71rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:.18rem .52rem;border-radius:4px;white-space:nowrap}}.badge-normal{{background:{theme['secondary_soft']};color:{theme['secondary']};border:1px solid {theme['secondary']}}}.badge-night{{background:{theme['card_alt']};color:{theme['muted']};border:1px solid {theme['border']}}}.badge-alert{{background:{theme['alert_soft']};color:{theme['alert_text']};border:1px solid {theme['alert']}}}
+    section[data-testid="stMain"] [data-testid="stMainBlockContainer"],[data-testid="stMainBlockContainer"],.block-container{{padding-top:1.4rem!important;padding-bottom:2.2rem!important;padding-left:2.2rem!important;padding-right:2.2rem!important;max-width:1280px!important;margin:0 auto!important}}
+    [data-testid="stVerticalBlock"]{{gap:1.12rem!important}}
+    [data-testid="stHorizontalBlock"]{{gap:1.15rem!important}}
+    .st-key-ctrl_time_card [data-testid="stVerticalBlock"],.st-key-ctrl_sun_card [data-testid="stVerticalBlock"],.st-key-ctrl_temp_card [data-testid="stVerticalBlock"],.st-key-ctrl_noct_card [data-testid="stVerticalBlock"],.st-key-cycle_curve_card [data-testid="stVerticalBlock"]{{gap:.35rem!important}}
+    {ripple_css}
+    .top-nav-shell{{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:{theme['nav_bg']};border:2px solid {theme['border']};border-radius:8px;padding:1.05rem 1.4rem;margin-bottom:1.15rem;box-shadow:0 3px 0 {theme['shadow']}}}.nav-left,.nav-right{{display:flex;align-items:center}}.nav-left{{justify-content:flex-start}}.nav-right{{justify-content:flex-end}}.nav-center{{display:flex;flex-direction:column;align-items:center;text-align:center}}
+    .nav-logo-box{{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:2px solid {theme['border']};background:{theme['nav_btn_bg']};box-shadow:0 2px 0 {theme['shadow']};flex-shrink:0}}
+    .nav-title{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.52rem;font-weight:800;letter-spacing:-.02em;color:{theme['text']};line-height:1.18;margin-bottom:.28rem}}.nav-title-accent{{color:{theme['accent_text']}}}.nav-members{{font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;color:{theme['text']};opacity:.92;line-height:1.35;margin-bottom:.2rem}}.nav-course{{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:{theme['muted']};letter-spacing:.03em;line-height:1.3}}@media(max-width:820px){{.top-nav-shell{{grid-template-columns:1fr;justify-items:center;gap:.65rem}}.nav-left,.nav-right{{justify-content:center}}}}.pixel-card{{background:{theme['card']};border:2px solid {theme['border']};border-radius:8px;padding:1.0rem 1.18rem;box-shadow:0 3px 0 {theme['shadow']};box-sizing:border-box}}.pixel-card-accent{{border-color:{theme['accent']};box-shadow:0 3px 0 {theme['shadow']},0 0 12px {theme['accent_glow']}}}.pixel-kpi-equal{{height:126px;min-height:126px;display:flex;flex-direction:column;justify-content:space-between}}.pixel-card-label{{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:{theme['muted']};white-space:nowrap}}.kpi-row{{display:flex;align-items:baseline;white-space:nowrap}}.kpi-hero-num{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.95rem;font-weight:800;letter-spacing:-.02em;color:{theme['accent_text']};line-height:1.06}}.kpi-num{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.72rem;font-weight:700;color:{theme['text']};line-height:1.08}}.mono-unit{{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;margin-left:.32rem}}.pixel-kpi-sub{{font-size:.80rem;font-weight:500;color:{theme['muted']};white-space:nowrap}}.pixel-status-badge{{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.71rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:.18rem .52rem;border-radius:4px;white-space:nowrap}}.badge-normal{{background:{theme['secondary_soft']};color:{theme['secondary']};border:1px solid {theme['secondary']}}}.badge-night{{background:{theme['card_alt']};color:{theme['muted']};border:1px solid {theme['border']}}}.badge-alert{{background:{theme['alert_soft']};color:{theme['alert_text']};border:1px solid {theme['alert']}}}
     .solar-scene-frame{{border:2px solid {theme['border']};border-radius:6px;overflow:hidden;background:{theme['card']};box-shadow:0 3px 0 {theme['shadow']}}}
-    .st-key-ctrl_time_card,.st-key-ctrl_sun_card,.st-key-ctrl_temp_card,.st-key-ctrl_noct_card,.st-key-cycle_curve_card{{background:{theme['card']}!important;border:2px solid {theme['border']}!important;border-radius:6px!important;padding:.72rem .98rem!important;box-shadow:0 3px 0 {theme['shadow']}!important;margin:0!important}}.ctrl-header{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.1rem}}.ctrl-title{{font-size:.83rem;font-weight:600;color:{theme['muted']}}}.ctrl-readout{{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:{theme['text']};white-space:nowrap}}
+    .st-key-ctrl_time_card,.st-key-ctrl_sun_card,.st-key-ctrl_temp_card,.st-key-ctrl_noct_card,.st-key-cycle_curve_card{{background:{theme['card']}!important;border:2px solid {theme['border']}!important;border-radius:8px!important;padding:.9rem 1.15rem!important;box-shadow:0 3px 0 {theme['shadow']}!important;margin:0!important}}.ctrl-header{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.1rem}}.ctrl-title{{font-size:.83rem;font-weight:600;color:{theme['muted']}}}.ctrl-readout{{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:{theme['text']};white-space:nowrap}}
     [data-testid="stSliderThumbValue"]{{display:none!important}}[data-testid="stSlider"] [role="slider"]{{background:{theme['accent']}!important;border:2px solid {theme['primary_border']}!important;width:18px!important;height:18px!important;border-radius:4px!important}}[data-testid="stCheckbox"] label,[data-testid="stCheckbox"] p{{color:{theme['text']}!important;font-size:.82rem!important;font-weight:500!important}}
     </style>{ripple_div}
     """)
@@ -372,13 +375,25 @@ st.session_state["prev_theme"]=theme_key
 inject_theme_css(theme,emit_ripple,int(st.session_state["ripple_seq"]))
 predicted_kw,curve_kw=run_fast_forecast_batch(net,x_mean,x_scale,y_mean,y_scale,(irrad,amb_temp,mod_temp,frac_hour),irrad if irrad>0 else 0,amb_temp,mod_temp,use_noct)
 pct_capacity=predicted_kw/PEAK_PLANT_CAPACITY_KW*100
-render_html(f'<div class="top-nav-shell"><div class="nav-brand"><div class="nav-logo-box">{logo_svg(theme)}</div><div><div class="nav-title">HelioGrid Telemetry</div><div class="nav-sub">PLANT 1 PHOTOVOLTAIC POWER GENERATION FORECASTER</div></div></div><span class="pixel-status-badge {theme["status_cls"]}">{html.escape(theme["status_label"])}</span></div>')
-left_col,right_col=st.columns((1.0,1.0),gap="medium")
+render_html(
+    f"""
+    <div class="top-nav-shell">
+        <div class="nav-left"><div class="nav-logo-box">{logo_svg(theme)}</div></div>
+        <div class="nav-center">
+            <div class="nav-title"><span class="nav-title-accent">VoltCast</span> · Solar PV Power Forecaster</div>
+            <div class="nav-members">Loo Jia Jun &nbsp;&bull;&nbsp; Kok Kar Leong &nbsp;&bull;&nbsp; Boey Zhong Han</div>
+            <div class="nav-course">SMJE 3203 Artificial Intelligence (MJIIT, UTM · Sem I 2026/2027)</div>
+        </div>
+        <div class="nav-right"><span class="pixel-status-badge {theme['status_cls']}">{html.escape(theme['status_label'])}</span></div>
+    </div>
+    """
+)
+left_col,right_col=st.columns((1.0,1.0),gap="large")
 with left_col:
     scene_svg=build_solar_scene_svg(predicted_kw,irrad,amb_temp,mod_temp,time_str,is_night,theme)
     render_html(f'<div class="solar-scene-frame">{scene_svg}</div>')
 with right_col:
-    kpi1,kpi2=st.columns(2,gap="small")
+    kpi1,kpi2=st.columns(2,gap="medium")
     with kpi1:
         cap_note=f"{pct_capacity:.1f}% of 29.0 MW capacity" if predicted_kw>0 else "0.0% capacity (Night Standby)"
         render_html(f'<div class="pixel-card pixel-card-accent pixel-kpi-equal"><div class="pixel-card-label">Predicted Power Generated</div><div class="kpi-row"><span class="kpi-hero-num">{predicted_kw:,.1f}</span><span class="mono-unit" style="color:{theme["accent_text"]}">kW</span></div><div class="pixel-kpi-sub">{html.escape(cap_note)}</div></div>')
@@ -388,7 +403,7 @@ with right_col:
     with st.container(key="ctrl_time_card"):
         render_html(f'<div class="ctrl-header"><span class="ctrl-title">Time of Day</span><span class="ctrl-readout">{time_str}</span></div>')
         st.select_slider("Time of Day",options=TIME_SLOTS,key="hg_time",label_visibility="collapsed")
-    c_sun,c_temp=st.columns(2,gap="small")
+    c_sun,c_temp=st.columns(2,gap="medium")
     with c_sun:
         with st.container(key="ctrl_sun_card"):
             render_html(f'<div class="ctrl-header"><span class="ctrl-title">Sunlight Irradiance</span><span class="ctrl-readout">{irrad:.2f} kW/m²</span></div>')

@@ -6,7 +6,7 @@ import torch
 import torch.nn as nn
 
 # ==============================================================================
-# STEP 1: DEFINE THE EXACT SAME 1-HIDDEN-LAYER ANN ARCHITECTURE FROM COLAB (#V2)
+# STEP 1: DEFINE THE EXACT SAME 1-HIDDEN-LAYER ANN ARCHITECTURE (4 -> 16 -> 1)
 # ==============================================================================
 INPUT_SIZE = 4
 HIDDEN_SIZE = 16
@@ -69,7 +69,8 @@ scaler_file_path = find_file_path("solar_scalers.pkl")
 if model_file_path is None or scaler_file_path is None:
     st.warning(
         "Trained files not found yet! Please copy 'solar_ann_model.pth' and "
-        "'solar_scalers.pkl' from Google Colab into the 'models/' folder."
+        "'solar_scalers.pkl' from Google Colab (or run 'python train_model.py') "
+        "into the 'models/' folder."
     )
     st.stop()
 
@@ -123,7 +124,7 @@ else:
         dtype=np.float32
     )
 
-    # 4B. Standardize inputs using the exact mean and std from Colab training
+    # 4B. Standardize inputs using the exact mean and std from training
     scaled_inputs = x_scaler.transform(raw_inputs)
 
     # 4C. Convert NumPy array to a PyTorch float32 tensor

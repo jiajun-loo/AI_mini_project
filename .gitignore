@@ -1,21 +1,8 @@
-# Secrets & local environment (NEVER commit!)
 .env
-.streamlit/secrets.toml
 .venv/
 venv/
-
-# Python cache & notebooks
 __pycache__/
 .ipynb_checkpoints/
 *.py[cod]
-.pytest_cache/
-
-# Local vector database (rebuilt automatically at runtime)
-data/chroma_db/
-
-# Local review PDFs (keep repo Markdown-only)
-docs/*.pdf
-
-# OS / editor metadata
 .DS_Store
 Thumbs.db

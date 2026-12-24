@@ -315,18 +315,18 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
         hill_far, hill_mid, hill_near, hill_stripe = "#1C2E3F", "#1B3B3A", "#142E2C", "#1F443F"
         title_col, sub_col = "#F4F6F8", "#9FB3C8"
         panel_base, panel_glint, panel_frame, line_col = "#18283E", "#355C85", "#6E859E", "#9FB3C8"
-    elif amb_temp >= 35.0 or mod_temp >= 60.0:
-        mode = "heat"
-        sky_bands = ("#D97724", "#E68A2E", "#F5B041", "#F8C868", "#FDE09E")
-        hill_far, hill_mid, hill_near, hill_stripe = "#B7953B", "#6F8F3D", "#4B6B2B", "#85A349"
-        title_col, sub_col = "#1E1613", "#4A3229"
-        panel_base, panel_glint, panel_frame, line_col = "#1E3A5F", "#5DADE2", "#E2E8F0", "#1E293B"
     elif sky_ratio < 0.42:
         mode = "cloudy"
         sky_bands = ("#527EA3", "#6B98BD", "#8BB4D4", "#AFCDE3", "#CFE1EE")
         hill_far, hill_mid, hill_near, hill_stripe = "#5E8B63", "#4D8247", "#376634", "#649956"
         title_col, sub_col = "#1E293B", "#334155"
         panel_base, panel_glint, panel_frame, line_col = "#1C3554", "#5DADE2", "#CBD5E1", "#1E293B"
+    elif amb_temp >= 35.0 or mod_temp >= 60.0:
+        mode = "heat"
+        sky_bands = ("#D97724", "#E68A2E", "#F5B041", "#F8C868", "#FDE09E")
+        hill_far, hill_mid, hill_near, hill_stripe = "#B7953B", "#6F8F3D", "#4B6B2B", "#85A349"
+        title_col, sub_col = "#1E1613", "#4A3229"
+        panel_base, panel_glint, panel_frame, line_col = "#1E3A5F", "#5DADE2", "#E2E8F0", "#1E293B"
     elif is_twilight:
         mode = "twilight"
         sky_bands = ("#3B5B8C", "#7C6E98", "#D98A5F", "#F4B974", "#FDE4A6")
@@ -367,7 +367,7 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
         scy = int(round(212.0 - math.sin(math.pi * d_prog) * 124.0))
         sun_core = "#FFFBEB" if mode == "sunny" else ("#FEF3C7" if mode in ("heat", "twilight") else "#F8FAFC")
         sun_halo = "#FDE68A" if mode == "sunny" else ("#F59E0B" if mode in ("heat", "twilight") else "#E2E8F0")
-        ray_op = "0.22" if mode not in ("cloudy", "twilight") else "0.12"
+        ray_op = "0.0" if irrad <= 1e-4 else ("0.22" if mode not in ("cloudy", "twilight") else "0.12")
         clouds = (
             f'<rect x="{scx - 58}" y="{scy + 12}" width="92" height="20" fill="#E2E8F0"/>'
             f'<rect x="{scx - 42}" y="{scy - 2}" width="54" height="16" fill="#F8FAFC"/>'
@@ -448,7 +448,7 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
         + band_rects + celestial + landscape + panels + header_svg + callouts + "</svg>"
     )
 
-def build_cycle_curve_svg(curve_kw, active_idx, time_str, active_kw, irrad, theme):
+def build_cycle_curve_svg(curve_kw, active_idx, time_str, active_kw, irrad, theme, is_night=False):
     w,h=560,212; pad_l,pad_r,pad_t,pad_b=50,18,14,30; plot_w=w-pad_l-pad_r; plot_h=h-pad_t-pad_b
     y_max=max(PEAK_PLANT_CAPACITY_KW*1.08,max(curve_kw)*1.12,5000)
     sx=lambda idx:pad_l+(idx/95)*plot_w
@@ -470,7 +470,8 @@ def build_cycle_curve_svg(curve_kw, active_idx, time_str, active_kw, irrad, them
     night=""
     if irrad<=1e-4:
         bx,by=pad_l+plot_w*.5,pad_t+plot_h*.48
-        night=f'<rect x="{bx-138:.1f}" y="{by-15:.1f}" width="276" height="30" rx="5" fill="{theme["card"]}" stroke="{theme["border"]}"/><text x="{bx:.1f}" y="{by+4:.1f}" text-anchor="middle" fill="{theme["muted"]}" font-size="11.5">No sunlight simulated — Night Standby active</text>'
+        zero_msg = "No sunlight simulated — Night Standby active" if is_night else "Zero irradiance — Heavy Overcast Daytime"
+        night=f'<rect x="{bx-138:.1f}" y="{by-15:.1f}" width="276" height="30" rx="5" fill="{theme["card"]}" stroke="{theme["border"]}"/><text x="{bx:.1f}" y="{by+4:.1f}" text-anchor="middle" fill="{theme["muted"]}" font-size="11.5">{zero_msg}</text>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%"><rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="{theme["plot_bg"]}" stroke="{theme["border"]}"/>{grid}{xt}<polygon points="{area}" fill="{theme["accent"]}" fill-opacity="0.18"/><polyline points="{poly}" fill="none" stroke="{theme["accent"]}" stroke-width="2.3"/><line x1="{ax:.1f}" y1="{sy(0):.1f}" x2="{ax:.1f}" y2="{ay:.1f}" stroke="{theme["alert"]}" stroke-dasharray="3 3"/><polygon points="{diamond}" fill="{theme["alert"]}" stroke="{theme["card"]}"/><title>Selected ({time_str}) — {active_kw:,.1f} kW</title>{night}</svg>'
 
 
@@ -573,8 +574,8 @@ mod_temp = estimate_noct_temp(amb_temp, irrad) if use_noct else float(st.session
 if use_noct:
     st.session_state["hg_mod"] = min(75.0, max(15.0, round(mod_temp * 2.0) / 2.0))
 
-is_night = is_night_hour or (irrad <= 1e-4)
-theme_key = "night" if is_night else ("heat" if amb_temp >= 35 or mod_temp >= 60 else "day")
+is_night = is_night_hour
+theme_key = "night" if is_night else ("heat" if (irrad > 1e-4 and (amb_temp >= 35 or mod_temp >= 60)) else "day")
 theme = THEMES[theme_key]
 emit_ripple = False
 if st.session_state["prev_theme"] is not None and st.session_state["prev_theme"] != theme_key:
@@ -623,7 +624,8 @@ with st.container(key="main_grid"):
     with right_col:
         kpi1, kpi2 = st.columns(2, gap="small")
         with kpi1:
-            cap_note = f"{pct_capacity:.1f}% of 29.0 MW capacity" if predicted_kw > 0.0 else "0.0% capacity (Night Standby)"
+            zero_cap_lbl = "0.0% capacity (Night Standby)" if is_night else "0.0% capacity (Heavy Overcast)"
+            cap_note = f"{pct_capacity:.1f}% of 29.0 MW capacity" if predicted_kw > 0.0 else zero_cap_lbl
             with st.container(key="ctrl_kpi1"):
                 render_html(f'''<div class="kpi-inner"><div class="pixel-card-label">Predicted Power Generated</div><div class="kpi-row"><span class="kpi-hero-num">{predicted_kw:,.1f}</span><span class="mono-unit" style="color:{theme['accent_text']};">kW</span></div><div class="pixel-kpi-sub">{html.escape(cap_note)}</div></div>''')
         with kpi2:
@@ -680,7 +682,7 @@ with st.container(key="main_grid"):
             st.slider("Manual Panel Temperature", min_value=15.0, max_value=75.0, step=0.5, key="hg_mod", disabled=use_noct, label_visibility="collapsed")
             render_html(f'<div class="slider-bounds{dim_cls}"><span>15.0 °C</span><span>75.0 °C</span></div>')
         with st.container(key="cycle_curve_card"):
-            render_html('<div class="ctrl-header" style="margin-bottom:0.4rem"><span class="pixel-card-label">24-Hour Power Generation Curve</span>'+f'<span class="ctrl-readout" style="font-size:0.78rem;color:{theme["muted"]}">Selected: {time_str} ({predicted_kw:,.1f} kW)</span></div>'+build_cycle_curve_svg(curve_kw,active_slot_idx,time_str,predicted_kw,irrad,theme))
+            render_html('<div class="ctrl-header" style="margin-bottom:0.4rem"><span class="pixel-card-label">24-Hour Power Generation Curve</span>'+f'<span class="ctrl-readout" style="font-size:0.78rem;color:{theme["muted"]}">Selected: {time_str} ({predicted_kw:,.1f} kW)</span></div>'+build_cycle_curve_svg(curve_kw,active_slot_idx,time_str,predicted_kw,irrad,theme,is_night))
 # Blank AI Assistant Tab Canvas (Hidden Until AI Icon Clicked; Height Frozen to Match Dashboard)
 render_html('<div id="vc-ai-blank-tab"></div>')
 

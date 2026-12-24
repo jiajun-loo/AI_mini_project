@@ -9,7 +9,6 @@
 > **IMPORTANT — TAB 1 DASHBOARD IS FROZEN (`LOCKED`):**  
 > The **Tab 1 Solar PV Power Forecaster Dashboard** (top header banner, left solar telemetry illustration, KPI cards, diurnal physics sliders, 24-hour generation curve, and academic footer) is **finalized and frozen**.  
 > - **DO NOT** modify Tab 1 layout, typography, colors, spacing, or forecasting controls.  
-> - **ALL** new UI or assistant features must be developed strictly inside **Tab 2 (`AI Assistant` / `#vc-ai-blank-tab`)** or offline training scripts (`train_model.py`).
 
 ---
 

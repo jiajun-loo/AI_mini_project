@@ -249,6 +249,32 @@ def logo_svg(theme):
     )
 
 
+def ai_icon_svg(theme):
+    sun_col = theme["accent"]
+    panel_col = theme["secondary"]
+    frame_col = theme["text"]
+    grid_col = theme["card"] if theme["is_light"] else theme["canvas"]
+    glint_col = "#FEF3C7" if theme["is_light"] else "#BAE6FD"
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="24" height="24" shape-rendering="crispEdges">'
+        f'<rect x="14" y="2" width="4" height="4" fill="{sun_col}"/>'
+        f'<rect x="15" y="1" width="2" height="6" fill="{sun_col}"/>'
+        f'<rect x="13" y="3" width="6" height="2" fill="{sun_col}"/>'
+        f'<rect x="2" y="6" width="12" height="9" fill="{frame_col}"/>'
+        f'<rect x="1" y="8" width="1" height="5" fill="{panel_col}"/>'
+        f'<rect x="14" y="8" width="1" height="5" fill="{panel_col}"/>'
+        f'<rect x="3" y="7" width="10" height="7" fill="{grid_col}"/>'
+        f'<rect x="4" y="9" width="3" height="3" fill="{panel_col}"/>'
+        f'<rect x="9" y="9" width="3" height="3" fill="{panel_col}"/>'
+        f'<rect x="4" y="9" width="1" height="1" fill="{glint_col}"/>'
+        f'<rect x="9" y="9" width="1" height="1" fill="{glint_col}"/>'
+        f'<rect x="5" y="13" width="6" height="1" fill="{sun_col}"/>'
+        f'<rect x="5" y="16" width="6" height="1" fill="{frame_col}"/>'
+        f'<rect x="3" y="17" width="10" height="2" fill="{panel_col}"/>'
+        "</svg>"
+    )
+
+
 def thermometer_svg(temp_c, theme):
     fill_color = theme["alert"] if temp_c >= 60.0 else (theme["accent"] if temp_c >= 42.0 else theme["secondary"])
     frame_color = theme["muted"]
@@ -494,9 +520,17 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     .badge-alert{background:__ALERTSOFT__;color:__ALERTTEXT__;border:1.5px solid __ALERT__}
     [data-testid="stSlider"]:has(input:disabled),[data-testid="stSlider"]:has([aria-disabled="true"]),[data-testid="stSlider"]:has([disabled]){opacity:.38!important;filter:grayscale(100%)!important;pointer-events:none!important}
     [data-testid="stSlider"]:has(input:disabled) [role="slider"],[data-testid="stSlider"]:has([aria-disabled="true"]) [role="slider"]{background:#94A3B8!important;border-color:#64748B!important;box-shadow:none!important}
+    .nav-left{gap:.62rem!important}
+    .nav-tab-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:2px solid __BORDER__;background:__NAVBTN__;box-shadow:0 2px 0 __SHADOW__;cursor:pointer;padding:0;flex-shrink:0;outline:none;transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+    .nav-tab-btn:hover{border-color:__ACCENT__;transform:translateY(-1px)}
+    .nav-tab-btn:active{transform:translateY(1px);box-shadow:0 1px 0 __SHADOW__}
+    .nav-tab-btn.active{border-color:__ACCENT__;background:__CARD__;box-shadow:0 2px 0 __SHADOW__,0 0 0 3px __ACCENTSOFT__}
+    @keyframes vcTabFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    .vc-tab-anim{animation:vcTabFade .22s cubic-bezier(.22,1,.36,1) forwards}
+    #vc-ai-blank-tab{display:none;width:100%;min-height:782px;border:2px solid __BORDER__;border-radius:8px;background:__CARD__;box-shadow:0 3px 0 __SHADOW__;box-sizing:border-box}
     </style>
     """
-    replacements={"__RIPPLE__":ripple_css,"__CANVAS__":theme["canvas"],"__TEXT__":theme["text"],"__MUTED__":theme["muted"],"__NAVBG__":theme["nav_bg"],"__BORDER__":theme["border"],"__SHADOW__":theme["shadow"],"__NAVBTN__":theme["nav_btn_bg"],"__ACCENTTEXT__":theme["accent_text"],"__CARD__":theme["card"],"__ACCENT__":theme["accent"],"__SECONDARYSOFT__":theme["secondary_soft"],"__SECONDARY__":theme["secondary"],"__CARDALT__":theme["card_alt"],"__ALERTSOFT__":theme["alert_soft"],"__ALERTTEXT__":theme["alert_text"],"__ALERT__":theme["alert"],"__PRIMARYBORDER__":theme["primary_border"],"__TRACK__":track_col}
+    replacements={"__RIPPLE__":ripple_css,"__CANVAS__":theme["canvas"],"__TEXT__":theme["text"],"__MUTED__":theme["muted"],"__NAVBG__":theme["nav_bg"],"__BORDER__":theme["border"],"__SHADOW__":theme["shadow"],"__NAVBTN__":theme["nav_btn_bg"],"__ACCENTTEXT__":theme["accent_text"],"__ACCENTSOFT__":theme["accent_soft"],"__CARD__":theme["card"],"__ACCENT__":theme["accent"],"__SECONDARYSOFT__":theme["secondary_soft"],"__SECONDARY__":theme["secondary"],"__CARDALT__":theme["card_alt"],"__ALERTSOFT__":theme["alert_soft"],"__ALERTTEXT__":theme["alert_text"],"__ALERT__":theme["alert"],"__PRIMARYBORDER__":theme["primary_border"],"__TRACK__":track_col}
     for key,value in replacements.items(): css=css.replace(key,value)
     render_html(css+ripple_div)
 render_html('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">')
@@ -545,7 +579,10 @@ pct_capacity = predicted_kw / PEAK_PLANT_CAPACITY_KW * 100.0
 render_html(
     f"""
     <div class="top-nav-shell">
-        <div class="nav-left"><div class="nav-logo-box">{logo_svg(theme)}</div></div>
+        <div class="nav-left">
+            <button type="button" id="vc-tab-dash" class="nav-tab-btn active" title="Solar Power Forecaster">{logo_svg(theme)}</button>
+            <button type="button" id="vc-tab-ai" class="nav-tab-btn" title="AI Assistant">{ai_icon_svg(theme)}</button>
+        </div>
         <div class="nav-center"><div class="nav-title"><span class="nav-title-accent">VoltCast</span> &middot; Solar PV Power Forecaster</div><div class="nav-members">Boey Zhong Han &nbsp;&bull;&nbsp; Kok Kar Leong &nbsp;&bull;&nbsp; Loo Jia Jun</div></div>
         <div class="nav-right"><span class="pixel-status-badge {theme['status_cls']}">{html.escape(theme['status_label'])}</span></div>
     </div>
@@ -617,7 +654,17 @@ with st.container(key="main_grid"):
             render_html(f'<div class="slider-bounds{dim_cls}"><span>15.0 °C</span><span>75.0 °C</span></div>')
         with st.container(key="cycle_curve_card"):
             render_html('<div class="ctrl-header" style="margin-bottom:0.4rem"><span class="pixel-card-label">24-Hour Power Generation Curve</span>'+f'<span class="ctrl-readout" style="font-size:0.78rem;color:{theme["muted"]}">Selected: {time_str} ({predicted_kw:,.1f} kW)</span></div>'+build_cycle_curve_svg(curve_kw,active_slot_idx,time_str,predicted_kw,irrad,theme))
-render_html('<div class="page-footer">SMJE 3203 Artificial Intelligence (MJIIT, UTM &middot; Sem I 2026/2027)</div>')
+# Blank AI Assistant Tab Canvas (Hidden Until AI Icon Clicked; Height Frozen to Match Dashboard)
+render_html('<div id="vc-ai-blank-tab"></div>')
+
+# Unfixed Academic Footer Below Workspace
+render_html(
+    '<div class="page-footer">'
+    'SMJE 3203 Artificial Intelligence (MJIIT, UTM &middot; Sem I 2026/2027)'
+    '</div>'
+)
+
+# Smooth Zero-Reload Tab Transition + Pixel-Exact Height Lock
 components.html(
     """<script>
     (function(){
@@ -626,10 +673,48 @@ components.html(
             const s = d.querySelector('.solar-scene-frame');
             const c = d.querySelector('.st-key-cycle_curve_card');
             const k = d.querySelector('.st-key-ctrl_kpi1');
+            const ai = d.getElementById('vc-ai-blank-tab');
             if(s && c && k && window.parent.innerWidth > 820){
                 const h = Math.round(c.getBoundingClientRect().bottom - k.getBoundingClientRect().top);
-                if(h > 400 && Math.abs(s.offsetHeight - h) > 1){ s.style.height = h + 'px'; }
+                if(h > 400){
+                    if(Math.abs(s.offsetHeight - h) > 1){ s.style.height = h + 'px'; }
+                    window.parent.__vcFrozenH = h;
+                }
             }
+            if(ai && window.parent.__vcFrozenH){
+                ai.style.height = window.parent.__vcFrozenH + 'px';
+                ai.style.minHeight = window.parent.__vcFrozenH + 'px';
+            }
+        }
+        function switchTab(tab, animate){
+            const grid = d.querySelector('.st-key-main_grid');
+            const ai = d.getElementById('vc-ai-blank-tab');
+            const bDash = d.getElementById('vc-tab-dash');
+            const bAi = d.getElementById('vc-tab-ai');
+            if(!grid || !ai || !bDash || !bAi) return;
+            if(tab === 'ai'){
+                sync();
+                grid.style.display = 'none';
+                ai.style.display = 'block';
+                if(animate){ ai.classList.remove('vc-tab-anim'); void ai.offsetWidth; ai.classList.add('vc-tab-anim'); }
+                bAi.classList.add('active');
+                bDash.classList.remove('active');
+            } else {
+                ai.style.display = 'none';
+                grid.style.display = '';
+                if(animate){ grid.classList.remove('vc-tab-anim'); void grid.offsetWidth; grid.classList.add('vc-tab-anim'); }
+                bDash.classList.add('active');
+                bAi.classList.remove('active');
+                setTimeout(sync, 20);
+            }
+            window.parent.__vcTab = tab;
+        }
+        const bDash = d.getElementById('vc-tab-dash');
+        const bAi = d.getElementById('vc-tab-ai');
+        if(bDash && bAi){
+            bDash.onclick = function(){ if(window.parent.__vcTab !== 'dash') switchTab('dash', true); };
+            bAi.onclick = function(){ if(window.parent.__vcTab !== 'ai') switchTab('ai', true); };
+            switchTab(window.parent.__vcTab || 'dash', false);
         }
         sync(); setTimeout(sync, 60); setTimeout(sync, 200);
         if(!window.parent.__vcSync){ window.parent.addEventListener('resize', sync); window.parent.__vcSync = true; }

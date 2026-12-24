@@ -343,23 +343,18 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     if emit_ripple:
         rid = str(ripple_id)
         rbg = theme["ripple_bg"]
-        ripple_css = (
-            "@keyframes vcRipple" + rid + "{0%{clip-path:circle(0% at 28% 45%);opacity:.88}"
-            "60%{opacity:.42}100%{clip-path:circle(150% at 28% 45%);opacity:0}}"
-            "#vc-ripple-" + rid + "{position:fixed;inset:0;pointer-events:none;z-index:9999;"
-            "background:" + rbg + ";animation:vcRipple" + rid + " .55s cubic-bezier(.22,1,.36,1) forwards}"
-        )
+        ripple_css = ("@keyframes vcRipple" + rid + "{0%{clip-path:circle(0% at 28% 45%);opacity:.88}" "60%{opacity:.42}100%{clip-path:circle(150% at 28% 45%);opacity:0}}" "#vc-ripple-" + rid + "{position:fixed;inset:0;pointer-events:none;z-index:9999;background:" + rbg + ";animation:vcRipple" + rid + " .55s cubic-bezier(.22,1,.36,1) forwards}")
         ripple_div = '<div id="vc-ripple-' + rid + '" aria-hidden="true"></div>'
 
+    track_col = "#D4C19C" if theme["is_light"] else "#2D4059"
     css = """
     <style>
     header[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],#MainMenu,footer{display:none!important;height:0!important}
     html,body,[data-testid="stAppViewContainer"],[data-testid="stAppViewBlockContainer"],.stApp{background-color:__CANVAS__!important;color:__TEXT__!important;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif!important}
     section[data-testid="stMain"] [data-testid="stMainBlockContainer"],[data-testid="stMainBlockContainer"],.block-container{padding-top:1.25rem!important;padding-bottom:1.75rem!important;padding-left:2.2rem!important;padding-right:2.2rem!important;max-width:1280px!important;margin:0 auto!important}
     [data-testid="stMarkdownContainer"] p{margin-bottom:0!important}
-    [data-testid="stVerticalBlock"]{gap:.9rem!important}
-    [data-testid="stHorizontalBlock"]{gap:.9rem!important}
-    .st-key-ctrl_time_card [data-testid="stVerticalBlock"],.st-key-ctrl_sun_card [data-testid="stVerticalBlock"],.st-key-ctrl_temp_card [data-testid="stVerticalBlock"],.st-key-ctrl_noct_card [data-testid="stVerticalBlock"],.st-key-cycle_curve_card [data-testid="stVerticalBlock"]{gap:.3rem!important}
+    [data-testid="stVerticalBlock"]{gap:.9rem!important}[data-testid="stHorizontalBlock"]{gap:.9rem!important}
+    .st-key-ctrl_time_card [data-testid="stVerticalBlock"],.st-key-ctrl_sun_card [data-testid="stVerticalBlock"],.st-key-ctrl_temp_card [data-testid="stVerticalBlock"],.st-key-ctrl_noct_card [data-testid="stVerticalBlock"],.st-key-cycle_curve_card [data-testid="stVerticalBlock"]{gap:.2rem!important}
     __RIPPLE__
     .top-nav-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;padding:.95rem 1.35rem;margin-bottom:1.15rem;box-shadow:0 3px 0 __SHADOW__}
     .nav-left,.nav-right{display:flex;align-items:center}.nav-left{justify-content:flex-start}.nav-right{justify-content:flex-end}
@@ -367,49 +362,32 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     .nav-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.32rem}
     .nav-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.56rem;font-weight:800;letter-spacing:-.02em;color:__TEXT__;line-height:1.15}.nav-title-accent{color:__ACCENTTEXT__}.nav-members{font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;color:__MUTED__;letter-spacing:.02em;line-height:1.25}
     @media(max-width:820px){.top-nav-shell{grid-template-columns:1fr;justify-items:center;gap:.65rem}.nav-left,.nav-right{justify-content:center}}
-    .st-key-main_grid>[data-testid="stHorizontalBlock"]{align-items:stretch!important;gap:1.15rem!important}
-    .st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child,.st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child>[data-testid="stVerticalBlock"],.st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child .stElementContainer,.st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child [data-testid="stMarkdown"],.st-key-main_grid>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child [data-testid="stMarkdownContainer"]{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;height:100%!important}
-    .solar-scene-frame{flex:1 1 auto;height:100%;min-height:520px;border:2px solid __BORDER__;border-radius:8px;overflow:hidden;background:__CARD__;box-shadow:0 3px 0 __SHADOW__;box-sizing:border-box}
+    .st-key-main_grid [data-testid="stHorizontalBlock"]:first-of-type{align-items:stretch!important;gap:1.15rem!important}
+    .solar-scene-frame{position:relative;flex:1 1 auto!important;width:100%;height:100%!important;min-height:680px;border:2px solid __BORDER__;border-radius:8px;overflow:hidden;background:__CARD__;box-shadow:0 3px 0 __SHADOW__;box-sizing:border-box}.solar-scene-frame svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important}
+    @media(max-width:820px){.solar-scene-frame{min-height:460px}}
     .st-key-ctrl_kpi1,.st-key-ctrl_kpi2,.st-key-ctrl_time_card,.st-key-ctrl_sun_card,.st-key-ctrl_temp_card,.st-key-ctrl_noct_card,.st-key-cycle_curve_card{background:__CARD__!important;border:2px solid __BORDER__!important;border-radius:8px!important;padding:.85rem 1.1rem!important;box-shadow:0 3px 0 __SHADOW__!important;margin:0!important;box-sizing:border-box!important}
-    .st-key-ctrl_kpi1{border-color:__ACCENT__!important}
     .kpi-inner{height:88px;display:flex;flex-direction:column;justify-content:space-between}.kpi-inner-row{height:88px;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
     .pixel-card-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:__MUTED__;white-space:nowrap}.kpi-row{display:flex;align-items:baseline;white-space:nowrap}.kpi-hero-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.96rem;font-weight:800;color:__ACCENTTEXT__;line-height:1.06}.kpi-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.74rem;font-weight:700;color:__TEXT__;line-height:1.08}.mono-unit{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;margin-left:.34rem}.pixel-kpi-sub{font-size:.80rem;color:__MUTED__;white-space:nowrap}
-    .pixel-status-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;text-transform:uppercase;padding:.24rem .62rem;border-radius:5px;white-space:nowrap}.badge-normal{background:__SECONDARYSOFT__;color:__SECONDARY__;border:1px solid __SECONDARY__}.badge-night{background:__CARDALT__;color:__MUTED__;border:1px solid __BORDER__}.badge-alert{background:__ALERTSOFT__;color:__ALERTTEXT__;border:1px solid __ALERT__}
-    .ctrl-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.15rem}.ctrl-title{font-size:.84rem;font-weight:600;color:__MUTED__}.ctrl-readout{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:__TEXT__;white-space:nowrap}
+    .ctrl-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.08rem}.ctrl-title{font-size:.84rem;font-weight:600;color:__MUTED__}.ctrl-readout{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:__TEXT__;white-space:nowrap}
+    .slider-bounds{display:flex;justify-content:space-between;align-items:center;margin-top:-.18rem;font-family:'JetBrains Mono',monospace;font-size:.71rem;font-weight:600;color:__MUTED__;opacity:.92}.dim-lock{opacity:.42;transition:opacity .2s ease}
     .page-footer{margin-top:1.15rem;padding:.72rem 1.25rem;background:__NAVBG__;border:2px solid __BORDER__;border-radius:8px;box-shadow:0 3px 0 __SHADOW__;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;color:__MUTED__;letter-spacing:.03em}
-    [data-testid="stSliderThumbValue"]{display:none!important}[data-testid="stSlider"] [role="slider"]{background:__ACCENT__!important;border:2px solid __PRIMARYBORDER__!important;width:18px!important;height:18px!important;border-radius:4px!important}
+    [data-testid="stSliderThumbValue"],[data-testid="stSliderTickBar"],[data-testid="stTickBar"]{display:none!important}
+    [data-testid="stSlider"] [data-baseweb="slider"]>div>div{height:7px!important;border-radius:999px!important;background-color:__TRACK__!important}[data-testid="stSlider"] [data-baseweb="slider"]>div>div>div:first-child{height:7px!important;border-radius:999px!important;background:__ACCENT__!important}[data-testid="stSlider"] [role="slider"]{background:__ACCENT__!important;border:2px solid __PRIMARYBORDER__!important;width:18px!important;height:18px!important;border-radius:4px!important}
     [data-testid="stCheckbox"] label,[data-testid="stCheckbox"] p{color:__TEXT__!important;font-size:.83rem!important;font-weight:500!important}
+    [data-testid="stCheckbox"] label>div:first-of-type,label[data-baseweb="checkbox"]>div:first-of-type{background-color:__TRACK__!important;border:1.5px solid __MUTED__!important}
     </style>
     """
-    replacements = {
-        "__RIPPLE__": ripple_css,
-        "__CANVAS__": theme["canvas"],
-        "__TEXT__": theme["text"],
-        "__MUTED__": theme["muted"],
-        "__NAVBG__": theme["nav_bg"],
-        "__BORDER__": theme["border"],
-        "__SHADOW__": theme["shadow"],
-        "__NAVBTN__": theme["nav_btn_bg"],
-        "__ACCENTTEXT__": theme["accent_text"],
-        "__CARD__": theme["card"],
-        "__ACCENT__": theme["accent"],
-        "__SECONDARYSOFT__": theme["secondary_soft"],
-        "__SECONDARY__": theme["secondary"],
-        "__CARDALT__": theme["card_alt"],
-        "__ALERTSOFT__": theme["alert_soft"],
-        "__ALERTTEXT__": theme["alert_text"],
-        "__ALERT__": theme["alert"],
-        "__PRIMARYBORDER__": theme["primary_border"],
-    }
-    for key, value in replacements.items():
-        css = css.replace(key, value)
-    render_html(css + ripple_div)
+    replacements={"__RIPPLE__":ripple_css,"__CANVAS__":theme["canvas"],"__TEXT__":theme["text"],"__MUTED__":theme["muted"],"__NAVBG__":theme["nav_bg"],"__BORDER__":theme["border"],"__SHADOW__":theme["shadow"],"__NAVBTN__":theme["nav_btn_bg"],"__ACCENTTEXT__":theme["accent_text"],"__CARD__":theme["card"],"__ACCENT__":theme["accent"],"__SECONDARYSOFT__":theme["secondary_soft"],"__SECONDARY__":theme["secondary"],"__CARDALT__":theme["card_alt"],"__ALERTSOFT__":theme["alert_soft"],"__ALERTTEXT__":theme["alert_text"],"__ALERT__":theme["alert"],"__PRIMARYBORDER__":theme["primary_border"],"__TRACK__":track_col}
+    for key,value in replacements.items(): css=css.replace(key,value)
+    render_html(css+ripple_div)
 render_html('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">')
 
 init_state()
 net,x_mean,x_scale,y_mean,y_scale=load_engine()
 time_str=str(st.session_state["hg_time"]); hh_str,mm_str=time_str.split(':'); frac_hour=int(hh_str)+int(mm_str)/60.0; active_slot_idx=TIME_SLOTS.index(time_str)
 irrad=float(st.session_state["hg_irrad"]); amb_temp=float(st.session_state["hg_amb"]); use_noct=bool(st.session_state["hg_noct"]); mod_temp=estimate_noct_temp(amb_temp,irrad) if use_noct else float(st.session_state["hg_mod"])
+if use_noct:
+    st.session_state["hg_mod" if "hg_mod" in st.session_state else "vc_mod"] = min(75.0, max(15.0, round(mod_temp * 2.0) / 2.0))
 is_night=irrad<=1e-4
 if is_night: theme_key="night"
 elif amb_temp>=35 or mod_temp>=60: theme_key="heat"
@@ -445,9 +423,9 @@ with st.container(key="main_grid"):
             thermo = thermometer_svg(mod_temp, theme)
             temp_delta = max(0.0, mod_temp - amb_temp)
             temp_sub = (
-                f"+{temp_delta:.1f} °C above air temp"
+                f"+{temp_delta:.1f} °C above air temperature"
                 if temp_delta > 0.05
-                else f"Ambient equilibrium ({amb_temp:.1f} °C)"
+                else f"Ambient air temperature equilibrium ({amb_temp:.1f} °C)"
             )
             with st.container(key="ctrl_kpi2"):
                 render_html(
@@ -468,20 +446,29 @@ with st.container(key="main_grid"):
         with st.container(key="ctrl_time_card"):
             render_html(f'<div class="ctrl-header"><span class="ctrl-title">Time of Day</span><span class="ctrl-readout">{time_str}</span></div>')
             st.select_slider("Time of Day", options=TIME_SLOTS, key="hg_time", label_visibility="collapsed")
+            render_html('<div class="slider-bounds"><span>00:00</span><span>23:45</span></div>')
         c_sun, c_temp = st.columns(2, gap="small")
         with c_sun:
             with st.container(key="ctrl_sun_card"):
                 render_html(f'<div class="ctrl-header"><span class="ctrl-title">Sunlight Irradiance</span><span class="ctrl-readout">{irrad:.2f} kW/m²</span></div>')
                 st.slider("Sunlight Irradiance", min_value=0.00, max_value=1.30, step=0.01, key="hg_irrad", label_visibility="collapsed")
+                render_html('<div class="slider-bounds"><span>0.00 kW/m²</span><span>1.30 kW/m²</span></div>')
         with c_temp:
             with st.container(key="ctrl_temp_card"):
-                render_html(f'<div class="ctrl-header"><span class="ctrl-title">Ambient Air Temp</span><span class="ctrl-readout">{amb_temp:.1f} °C</span></div>')
+                render_html(f'<div class="ctrl-header"><span class="ctrl-title">Ambient Air Temperature</span><span class="ctrl-readout">{amb_temp:.1f} °C</span></div>')
                 st.slider("Ambient Air Temp", min_value=15.0, max_value=45.0, step=0.5, key="hg_amb", label_visibility="collapsed")
+                render_html('<div class="slider-bounds"><span>15.0 °C</span><span>45.0 °C</span></div>')
         with st.container(key="ctrl_noct_card"):
-            st.toggle("Auto-calculate panel temperature from sunlight & air temp (NOCT physics)", key="hg_noct")
-            if not use_noct:
-                render_html(f'<div class="ctrl-header" style="margin-top:0.35rem"><span class="ctrl-title">Manual Panel Temp</span><span class="ctrl-readout">{float(st.session_state["hg_mod"]):.1f} °C</span></div>')
-                st.slider("Manual Panel Temp", min_value=15.0, max_value=75.0, step=0.5, key="hg_mod", label_visibility="collapsed")
+            st.toggle("Auto-calculate panel temperature from sunlight and air temperature (NOCT physics)", key="hg_noct")
+            dim_cls = " dim-lock" if use_noct else ""
+            panel_slider_val = mod_temp if use_noct else float(st.session_state["hg_mod"])
+            render_html(
+                f'<div class="ctrl-header{dim_cls}" style="margin-top:0.25rem;">'
+                f'<span class="ctrl-title">Manual Panel Temperature</span>'
+                f'<span class="ctrl-readout">{panel_slider_val:.1f} °C</span></div>'
+            )
+            st.slider("Manual Panel Temperature", min_value=15.0, max_value=75.0, step=0.5, key="hg_mod", disabled=use_noct, label_visibility="collapsed")
+            render_html(f'<div class="slider-bounds{dim_cls}"><span>15.0 °C</span><span>75.0 °C</span></div>')
         with st.container(key="cycle_curve_card"):
             render_html('<div class="ctrl-header" style="margin-bottom:0.4rem"><span class="pixel-card-label">24-Hour Power Generation Curve</span>'+f'<span class="ctrl-readout" style="font-size:0.78rem;color:{theme["muted"]}">Selected: {time_str} ({predicted_kw:,.1f} kW)</span></div>'+build_cycle_curve_svg(curve_kw,active_slot_idx,time_str,predicted_kw,irrad,theme))
 render_html('<div class="page-footer">SMJE 3203 Artificial Intelligence (MJIIT, UTM &middot; Sem I 2026/2027)</div>')

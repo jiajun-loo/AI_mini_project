@@ -275,6 +275,124 @@ def ai_icon_svg(theme):
     )
 
 
+def user_icon_svg(theme):
+    c_main = theme["accent"]
+    c_frame = theme["text"]
+    c_bg = theme["card"] if theme["is_light"] else theme["canvas"]
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" shape-rendering="crispEdges">'
+        f'<rect x="2" y="2" width="16" height="16" fill="{c_bg}"/>'
+        f'<rect x="7" y="4" width="6" height="6" fill="{c_main}"/>'
+        f'<rect x="6" y="5" width="8" height="4" fill="{c_main}"/>'
+        f'<rect x="4" y="12" width="12" height="5" fill="{c_frame}"/>'
+        f'<rect x="5" y="11" width="10" height="6" fill="{c_main}"/>'
+        "</svg>"
+    )
+
+
+def build_ai_assistant_tab_html(theme):
+    if not theme["is_light"]:
+        wall_bands = ("#0B1422", "#101D30", "#15263E", "#1A2F4B", "#1F3756")
+        win_sky, win_hill = "#09111E", "#152C2E"
+        desk_top, desk_front, floor_col = "#24344D", "#162234", "#111A29"
+        bot_shell, bot_shade, bot_frame = "#2A3F5F", "#1D2D44", "#9FB3C8"
+        visor_bg, eye_col, core_col = "#09111E", "#60A5FA", "#F5B041"
+    else:
+        wall_bands = ("#F6E8CE", "#F9EED8", "#FBF3E2", "#FDF8EC", "#FFFDF8")
+        win_sky, win_hill = "#BAE6FD", "#6FA342"
+        desk_top, desk_front, floor_col = "#E6D5B8", "#CBB38C", "#EFE2C6"
+        bot_shell, bot_shade, bot_frame = "#FFFFFF", "#E2E8F0", "#1E293B"
+        visor_bg, eye_col, core_col = "#1E293B", "#38BDF8", theme["accent"]
+
+    band_svg = "".join(
+        f'<rect x="-200" y="{idx * 84}" width="880" height="86" fill="{col}"/>'
+        for idx, col in enumerate(wall_bands)
+    )
+    win_decor = (
+        f'<rect x="46" y="42" width="388" height="196" rx="6" fill="{win_sky}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<polygon points="48,186 132,158 238,178 348,152 432,172 432,236 48,236" fill="{win_hill}" opacity="0.85"/>'
+        f'<line x1="240" y1="42" x2="240" y2="238" stroke="{bot_frame}" stroke-width="2" opacity="0.35"/>'
+        f'<line x1="46" y1="140" x2="434" y2="140" stroke="{bot_frame}" stroke-width="2" opacity="0.35"/>'
+    )
+    bubbles_svg = (
+        f'<rect x="64" y="68" width="128" height="44" rx="6" fill="{theme["card"]}" stroke="{theme["accent"]}" stroke-width="2"/>'
+        f'<polygon points="154,112 168,112 168,124" fill="{theme["card"]}" stroke="{theme["accent"]}" stroke-width="2"/>'
+        f'<rect x="78" y="81" width="84" height="6" rx="2" fill="{theme["accent"]}" opacity="0.85"/>'
+        f'<rect x="78" y="94" width="56" height="6" rx="2" fill="{theme["muted"]}" opacity="0.45"/>'
+        f'<rect x="286" y="92" width="134" height="52" rx="6" fill="{theme["card"]}" stroke="{theme["secondary"]}" stroke-width="2"/>'
+        f'<polygon points="304,144 318,144 304,156" fill="{theme["card"]}" stroke="{theme["secondary"]}" stroke-width="2"/>'
+        f'<rect x="300" y="118" width="8" height="14" fill="{theme["secondary"]}"/>'
+        f'<rect x="312" y="112" width="8" height="20" fill="{theme["secondary"]}"/>'
+        f'<rect x="324" y="106" width="8" height="26" fill="{core_col}"/>'
+        f'<rect x="342" y="108" width="62" height="6" rx="2" fill="{theme["secondary"]}" opacity="0.85"/>'
+        f'<rect x="342" y="121" width="44" height="6" rx="2" fill="{theme["muted"]}" opacity="0.45"/>'
+    )
+    robot_svg = (
+        f'<rect x="236" y="164" width="8" height="28" fill="{bot_frame}"/>'
+        f'<rect x="230" y="152" width="20" height="14" rx="3" fill="{core_col}" opacity="0.35"/>'
+        f'<rect x="234" y="156" width="12" height="10" rx="2" fill="{core_col}"/>'
+        f'<rect x="160" y="226" width="14" height="34" rx="3" fill="{theme["secondary"]}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<rect x="306" y="226" width="14" height="34" rx="3" fill="{theme["secondary"]}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<rect x="174" y="192" width="132" height="102" rx="10" fill="{bot_shell}" stroke="{bot_frame}" stroke-width="2.5"/>'
+        f'<rect x="174" y="274" width="132" height="20" rx="6" fill="{bot_shade}" opacity="0.65"/>'
+        f'<rect x="190" y="208" width="100" height="64" rx="6" fill="{visor_bg}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<rect x="206" y="224" width="22" height="22" rx="3" fill="{eye_col}"/>'
+        f'<rect x="252" y="224" width="22" height="22" rx="3" fill="{eye_col}"/>'
+        '<rect x="210" y="228" width="6" height="6" fill="#FEF3C7"/>'
+        '<rect x="256" y="228" width="6" height="6" fill="#FEF3C7"/>'
+        f'<rect x="222" y="256" width="10" height="5" fill="{core_col}"/>'
+        f'<rect x="235" y="254" width="10" height="7" fill="{core_col}"/>'
+        f'<rect x="248" y="256" width="10" height="5" fill="{core_col}"/>'
+        f'<rect x="222" y="294" width="36" height="18" fill="{bot_shade}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<rect x="132" y="326" width="28" height="88" rx="8" fill="{bot_shade}" stroke="{bot_frame}" stroke-width="2.2"/>'
+        f'<rect x="320" y="302" width="28" height="92" rx="8" fill="{bot_shade}" stroke="{bot_frame}" stroke-width="2.2"/>'
+        f'<rect x="324" y="286" width="20" height="18" rx="4" fill="{core_col}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<rect x="160" y="312" width="160" height="156" rx="12" fill="{bot_shell}" stroke="{bot_frame}" stroke-width="2.5"/>'
+        f'<rect x="188" y="336" width="104" height="76" rx="6" fill="{visor_bg}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<rect x="204" y="352" width="20" height="20" fill="{theme["secondary"]}"/>'
+        f'<rect x="230" y="352" width="20" height="20" fill="{theme["secondary"]}"/>'
+        f'<rect x="256" y="352" width="20" height="20" fill="{core_col}"/>'
+        f'<rect x="204" y="378" width="72" height="8" rx="2" fill="{core_col}" opacity="0.85"/>'
+        f'<rect x="204" y="392" width="48" height="6" rx="2" fill="{eye_col}" opacity="0.75"/>'
+    )
+    desk_svg = (
+        f'<rect x="-200" y="468" width="880" height="24" fill="{desk_top}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<rect x="-200" y="492" width="880" height="220" fill="{desk_front}"/>'
+        f'<polygon points="92,468 178,468 192,434 106,434" fill="{visor_bg}" stroke="{bot_frame}" stroke-width="2"/>'
+        f'<polyline points="112,458 128,452 144,444 162,448 176,440" fill="none" stroke="{core_col}" stroke-width="2.2"/>'
+        f'<circle cx="356" cy="480" r="4" fill="{core_col}"/>'
+        f'<circle cx="374" cy="480" r="4" fill="{theme["secondary"]}"/>'
+        f'<circle cx="392" cy="480" r="4" fill="{eye_col}"/>'
+    )
+    left_svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 640" width="100%" height="100%" '
+        f'preserveAspectRatio="xMidYMin meet" style="display:block;width:100%;height:100%;background:{floor_col};" shape-rendering="crispEdges">'
+        + band_svg + win_decor + bubbles_svg + robot_svg + desk_svg + "</svg>"
+    )
+    send_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" '
+        'stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+        '<line x1="4" y1="10" x2="16" y2="10"/><polyline points="11 5 16 10 11 15"/></svg>'
+    )
+    bot_av = f'<div class="ai-av">{ai_icon_svg(theme)}</div>'
+    usr_av = f'<div class="ai-av ai-av-user">{user_icon_svg(theme)}</div>'
+    right_chat = (
+        '<div class="ai-chat-card">'
+        '<div class="ai-chat-top"><div class="ai-top-dots"><span class="ai-dot-a"></span><span class="ai-dot-b"></span></div><div class="ai-top-bar"></div></div>'
+        '<div class="ai-chat-stream">'
+        f'<div class="ai-msg-row">{bot_av}<div class="ai-bubble ai-bubble-bot"><div class="ai-line w-lg"></div><div class="ai-line w-md"></div></div></div>'
+        f'<div class="ai-msg-row ai-msg-user"><div class="ai-bubble ai-bubble-usr"><div class="ai-line w-md usr-line"></div><div class="ai-line w-sm usr-line"></div></div>{usr_av}</div>'
+        f'<div class="ai-msg-row">{bot_av}<div class="ai-bubble ai-bubble-bot"><div class="ai-mini-bars"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div><div class="ai-line w-xl"></div><div class="ai-line w-md"></div></div></div>'
+        f'<div class="ai-msg-row ai-msg-user"><div class="ai-bubble ai-bubble-usr"><div class="ai-line w-lg usr-line"></div></div>{usr_av}</div>'
+        f'<div class="ai-msg-row">{bot_av}<div class="ai-bubble ai-bubble-bot ai-typing"><span class="t-dot d1"></span><span class="t-dot d2"></span><span class="t-dot d3"></span></div></div>'
+        '</div>'
+        '<div class="ai-chat-dock"><div class="ai-input-mock"><span class="ai-caret"></span></div>'
+        f'<div class="ai-send-mock">{send_svg}</div></div>'
+        '</div>'
+    )
+    return f'<div class="ai-tab-grid"><div class="ai-scene-card">{left_svg}</div>{right_chat}</div>'
+
+
 def thermometer_svg(temp_c, theme):
     fill_color = theme["alert"] if temp_c >= 60.0 else (theme["accent"] if temp_c >= 42.0 else theme["secondary"])
     frame_color = theme["muted"]
@@ -534,7 +652,41 @@ def inject_theme_css(theme, emit_ripple, ripple_id):
     .nav-tab-btn.active{border-color:__ACCENT__;background:__CARD__;box-shadow:0 2px 0 __SHADOW__,0 0 0 3px __ACCENTSOFT__}
     @keyframes vcTabFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
     .vc-tab-anim{animation:vcTabFade .22s cubic-bezier(.22,1,.36,1) forwards}
-    #vc-ai-blank-tab{display:none;width:100%;min-height:782px;border:2px solid __BORDER__;border-radius:8px;background:__CARD__;box-shadow:0 3px 0 __SHADOW__;box-sizing:border-box}
+    #vc-ai-blank-tab{display:none;width:100%;min-height:782px;box-sizing:border-box}
+    .ai-tab-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem;height:inherit;min-height:inherit;box-sizing:border-box}
+    @media(max-width:820px){.ai-tab-grid{grid-template-columns:1fr}}
+    .ai-scene-card,.ai-chat-card{background:__CARD__;border:2px solid __BORDER__;border-radius:8px;box-shadow:0 3px 0 __SHADOW__;overflow:hidden;box-sizing:border-box;height:inherit;min-height:inherit}
+    .ai-scene-card{position:relative}.ai-scene-card svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+    @media(max-width:820px){.ai-scene-card{min-height:460px}}
+    .ai-chat-card{display:flex;flex-direction:column;justify-content:space-between;padding:1.15rem 1.25rem;gap:1rem}
+    .ai-chat-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:.85rem;border-bottom:2px solid __BORDER__}
+    .ai-top-dots{display:flex;gap:.4rem;align-items:center}
+    .ai-dot-a,.ai-dot-b{width:9px;height:9px;border-radius:2px;display:inline-block}
+    .ai-dot-a{background:__ACCENT__}.ai-dot-b{background:__SECONDARY__}
+    .ai-top-bar{width:120px;height:8px;border-radius:4px;background:__BORDER__}
+    .ai-chat-stream{display:flex;flex-direction:column;justify-content:center;gap:1.15rem;flex:1 1 auto;padding:.5rem 0}
+    .ai-msg-row{display:flex;align-items:flex-end;gap:.7rem}
+    .ai-msg-user{justify-content:flex-end}
+    .ai-av{width:36px;height:36px;border-radius:7px;border:2px solid __BORDER__;background:__NAVBTN__;box-shadow:0 2px 0 __SHADOW__;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ai-av-user{border-color:__ACCENT__;background:__ACCENTSOFT__}
+    .ai-bubble{display:flex;flex-direction:column;gap:.48rem;padding:.85rem 1rem;border-radius:8px;border:2px solid __BORDER__;box-shadow:0 2px 0 __SHADOW__}
+    .ai-bubble-bot{background:__NAVBG__;width:290px;max-width:72vw}
+    .ai-bubble-usr{background:__ACCENTSOFT__;border-color:__ACCENT__;width:240px;max-width:65vw}
+    .ai-line{height:8px;border-radius:4px;background:__BORDER__}
+    .usr-line{background:__ACCENT__;opacity:.45}
+    .w-xl{width:230px}.w-lg{width:195px}.w-md{width:140px}.w-sm{width:92px}
+    .ai-mini-bars{display:flex;align-items:flex-end;gap:.32rem;height:28px;padding:.35rem .5rem;border-radius:5px;background:__CARD__;border:1.5px solid __BORDER__;width:fit-content}
+    .ai-mini-bars span{width:8px;border-radius:2px;display:inline-block;background:__SECONDARY__}
+    .ai-mini-bars .b1{height:9px}.ai-mini-bars .b2{height:15px}.ai-mini-bars .b3{height:21px;background:__ACCENT__}.ai-mini-bars .b4{height:13px}
+    .ai-typing{width:fit-content;flex-direction:row;align-items:center;gap:.38rem;padding:.72rem .95rem}
+    @keyframes vcPulseDot{from{opacity:.28;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
+    .t-dot{width:7px;height:7px;border-radius:2px;background:__SECONDARY__;display:inline-block;animation:vcPulseDot .55s ease-in-out infinite alternate}
+    .t-dot.d2{animation-delay:.18s}.t-dot.d3{animation-delay:.36s}
+    .ai-chat-dock{display:flex;align-items:center;gap:.65rem;padding-top:.85rem;border-top:2px solid __BORDER__}
+    .ai-input-mock{flex:1 1 auto;height:42px;border-radius:7px;border:2px solid __BORDER__;background:__NAVBG__;display:flex;align-items:center;padding:0 .9rem}
+    @keyframes vcBlink{from{opacity:1}to{opacity:.15}}
+    .ai-caret{width:2px;height:18px;background:__ACCENT__;display:inline-block;animation:vcBlink .8s ease-in-out infinite alternate}
+    .ai-send-mock{width:42px;height:42px;border-radius:7px;border:2px solid __PRIMARYBORDER__;background:__ACCENT__;box-shadow:0 2px 0 __SHADOW__;display:flex;align-items:center;justify-content:center;flex-shrink:0}
     </style>
     """
     replacements={"__RIPPLE__":ripple_css,"__CANVAS__":theme["canvas"],"__TEXT__":theme["text"],"__MUTED__":theme["muted"],"__NAVBG__":theme["nav_bg"],"__BORDER__":theme["border"],"__SHADOW__":theme["shadow"],"__NAVBTN__":theme["nav_btn_bg"],"__ACCENTTEXT__":theme["accent_text"],"__ACCENTSOFT__":theme["accent_soft"],"__CARD__":theme["card"],"__ACCENT__":theme["accent"],"__SECONDARYSOFT__":theme["secondary_soft"],"__SECONDARY__":theme["secondary"],"__CARDALT__":theme["card_alt"],"__ALERTSOFT__":theme["alert_soft"],"__ALERTTEXT__":theme["alert_text"],"__ALERT__":theme["alert"],"__PRIMARYBORDER__":theme["primary_border"],"__TRACK__":track_col}
@@ -684,7 +836,7 @@ with st.container(key="main_grid"):
         with st.container(key="cycle_curve_card"):
             render_html('<div class="ctrl-header" style="margin-bottom:0.4rem"><span class="pixel-card-label">24-Hour Power Generation Curve</span>'+f'<span class="ctrl-readout" style="font-size:0.78rem;color:{theme["muted"]}">Selected: {time_str} ({predicted_kw:,.1f} kW)</span></div>'+build_cycle_curve_svg(curve_kw,active_slot_idx,time_str,predicted_kw,irrad,theme,is_night))
 # Blank AI Assistant Tab Canvas (Hidden Until AI Icon Clicked; Height Frozen to Match Dashboard)
-render_html('<div id="vc-ai-blank-tab"></div>')
+render_html(f'<div id="vc-ai-blank-tab">{build_ai_assistant_tab_html(theme)}</div>')
 
 # Unfixed Academic Footer Below Workspace
 render_html(

@@ -8,50 +8,100 @@ import torch
 import torch.nn as nn
 
 st.set_page_config(
-    page_title="SolarBrain · PV Power Forecaster",
+    page_title="HelioGrid · Plant 1 PV Telemetry",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-PLANT_CAPACITY_KW = 29000.0
+PEAK_PLANT_CAPACITY_KW = 29000.0
+TIME_SLOTS = tuple(f"{m // 60:02d}:{m % 60:02d}" for m in range(0, 24 * 60, 15))
 
-PRESETS = {
-    "Clear Noon": (13, 0.92, 31.0, True, 54.0),
-    "Morning Sun": (9, 0.48, 26.5, True, 38.5),
-    "High Heat": (14, 0.95, 37.5, False, 66.0),
-    "Night Standby": (22, 0.00, 24.0, True, 24.0),
-}
-
-PALETTES = {
+THEMES = {
     "day": {
-        "mode_label": "Daylight Generation",
-        "bg": "#F8FAFC", "surface": "#FFFFFF", "surface_alt": "#F1F5F9",
-        "border": "#E2E8F0", "border_strong": "#CBD5E1", "ink": "#0F172A", "muted": "#64748B",
-        "accent": "#D97706", "accent_soft": "rgba(217, 119, 6, 0.10)", "accent_glow": "rgba(245, 158, 11, 0.22)",
-        "secondary": "#0284C7", "secondary_soft": "rgba(2, 132, 199, 0.10)",
-        "badge_bg": "#ECFDF5", "badge_text": "#047857", "badge_border": "#A7F3D0", "grid": "#E2E8F0",
-        "shadow": "0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04)",
+        "is_light": True,
+        "status_label": "Normal Daytime",
+        "status_cls": "badge-normal",
+        "canvas": "#FDF6E7",
+        "card": "#FFFDF8",
+        "card_alt": "#F5EAD4",
+        "plot_bg": "#FAF2E1",
+        "nav_bg": "#FFFDF8",
+        "nav_btn_bg": "#F7EDD9",
+        "border": "#E5D3B3",
+        "grid": "#EAE0C8",
+        "shadow": "#DCC7A1",
+        "text": "#1E293B",
+        "muted": "#5B6472",
+        "accent": "#D97706",
+        "accent_text": "#B45309",
+        "accent_soft": "rgba(217, 119, 6, 0.12)",
+        "accent_glow": "rgba(217, 119, 6, 0.24)",
+        "primary_border": "#B45309",
+        "secondary": "#0284C7",
+        "secondary_soft": "rgba(2, 132, 199, 0.12)",
+        "alert": "#EA580C",
+        "alert_text": "#9A3412",
+        "alert_soft": "rgba(234, 88, 12, 0.13)",
+        "ripple_bg": "radial-gradient(circle at 28% 45%, rgba(253, 224, 71, 0.48) 0%, rgba(253, 246, 231, 0.88) 55%, rgba(253, 246, 231, 0.0) 100%)",
     },
     "heat": {
-        "mode_label": "High Thermal Load", "bg": "#FFFBEB", "surface": "#FFFFFF", "surface_alt": "#FEF3C7",
-        "border": "#FDE68A", "border_strong": "#FCD34D", "ink": "#1C1917", "muted": "#78716C",
-        "accent": "#EA580C", "accent_soft": "rgba(234, 88, 12, 0.11)", "accent_glow": "rgba(234, 88, 12, 0.22)",
-        "secondary": "#0284C7", "secondary_soft": "rgba(2, 132, 199, 0.10)",
-        "badge_bg": "#FFF7ED", "badge_text": "#C2410C", "badge_border": "#FDBA74", "grid": "#FDE68A",
-        "shadow": "0 1px 3px rgba(120, 53, 15, 0.05), 0 8px 24px rgba(120, 53, 15, 0.06)",
+        "is_light": True,
+        "status_label": "High Thermal Load",
+        "status_cls": "badge-alert",
+        "canvas": "#FFF1E6",
+        "card": "#FFFBF7",
+        "card_alt": "#FDE4D2",
+        "plot_bg": "#FFF6EE",
+        "nav_bg": "#FFFBF7",
+        "nav_btn_bg": "#FDE6D5",
+        "border": "#F1C6A8",
+        "grid": "#F5D6BF",
+        "shadow": "#E5B492",
+        "text": "#271C19",
+        "muted": "#6E564F",
+        "accent": "#EA580C",
+        "accent_text": "#C2410C",
+        "accent_soft": "rgba(234, 88, 12, 0.12)",
+        "accent_glow": "rgba(234, 88, 12, 0.24)",
+        "primary_border": "#C2410C",
+        "secondary": "#0284C7",
+        "secondary_soft": "rgba(2, 132, 199, 0.12)",
+        "alert": "#DC2626",
+        "alert_text": "#991B1B",
+        "alert_soft": "rgba(220, 38, 38, 0.12)",
+        "ripple_bg": "radial-gradient(circle at 28% 45%, rgba(251, 146, 60, 0.48) 0%, rgba(255, 241, 230, 0.88) 55%, rgba(255, 241, 230, 0.0) 100%)",
     },
     "night": {
-        "mode_label": "Night Standby", "bg": "#0B1120", "surface": "#111827", "surface_alt": "#1E293B",
-        "border": "#1F2937", "border_strong": "#334155", "ink": "#F8FAFC", "muted": "#94A3B8",
-        "accent": "#F59E0B", "accent_soft": "rgba(245, 158, 11, 0.14)", "accent_glow": "rgba(245, 158, 11, 0.26)",
-        "secondary": "#38BDF8", "secondary_soft": "rgba(56, 189, 248, 0.14)",
-        "badge_bg": "#1E293B", "badge_text": "#CBD5E1", "badge_border": "#334155", "grid": "#1E293B",
-        "shadow": "0 4px 20px rgba(0, 0, 0, 0.35)",
+        "is_light": False,
+        "status_label": "Night Standby",
+        "status_cls": "badge-night",
+        "canvas": "#111927",
+        "card": "#1B2738",
+        "card_alt": "#15202F",
+        "plot_bg": "#111927",
+        "nav_bg": "#172232",
+        "nav_btn_bg": "#1B2738",
+        "border": "#324660",
+        "grid": "#223247",
+        "shadow": "#090E17",
+        "text": "#F4F6F8",
+        "muted": "#9FB3C8",
+        "accent": "#F5B041",
+        "accent_text": "#F5B041",
+        "accent_soft": "rgba(245, 176, 65, 0.14)",
+        "accent_glow": "rgba(245, 176, 65, 0.34)",
+        "primary_border": "#FDE68A",
+        "secondary": "#60A5FA",
+        "secondary_soft": "rgba(96, 165, 250, 0.15)",
+        "alert": "#F97316",
+        "alert_text": "#FDBA74",
+        "alert_soft": "rgba(249, 115, 22, 0.16)",
+        "ripple_bg": "radial-gradient(circle at 28% 45%, rgba(50, 70, 96, 0.65) 0%, rgba(17, 25, 39, 0.90) 55%, rgba(17, 25, 39, 0.0) 100%)",
     },
 }
 
 
-class SolarBrain(nn.Module):
+class HelioGridNet(nn.Module):
     def __init__(self):
         super().__init__()
         self.network = nn.Sequential(
@@ -65,37 +115,59 @@ class SolarBrain(nn.Module):
 
 
 @st.cache_resource
-def load_trained_artifacts():
+def load_engine():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     model_path = os.path.join(base_dir, "models", "solar_ann_model.pth")
     scaler_path = os.path.join(base_dir, "models", "solar_scalers.pkl")
 
-    brain = SolarBrain()
-    saved_weights = torch.load(model_path, map_location="cpu", weights_only=True)
-    brain.load_state_dict(saved_weights)
-    brain.eval()
+    net = HelioGridNet()
+    weights = torch.load(model_path, map_location="cpu", weights_only=True)
+    net.load_state_dict(weights)
+    net.eval()
 
-    saved_scalers = joblib.load(scaler_path)
-    return brain, saved_scalers["x_scaler"], saved_scalers["y_scaler"]
+    scalers = joblib.load(scaler_path)
+    x_sc = scalers["x_scaler"]
+    y_sc = scalers["y_scaler"]
+
+    x_mean = np.asarray(x_sc.mean_, dtype=np.float32)
+    x_scale = np.asarray(x_sc.scale_, dtype=np.float32)
+    y_mean = float(np.asarray(y_sc.mean_).item())
+    y_scale = float(np.asarray(y_sc.scale_).item())
+    return net, x_mean, x_scale, y_mean, y_scale
 
 
-def estimate_noct_module_temp(amb_c, irrad_kw_m2):
-    return float(amb_c) + ((45.0 - 20.0) / 0.8) * float(irrad_kw_m2)
+def estimate_noct_temp(amb_c, irrad_kw_m2):
+    return float(amb_c) + 31.25 * float(irrad_kw_m2)
 
 
-def predict_one_hour(model, x_scaler, y_scaler, irrad, amb_t, mod_t, hour):
-    if irrad <= 0.0:
-        return 0.0
+def run_fast_forecast_batch(net, x_mean, x_scale, y_mean, y_scale, active_row, peak_irrad, amb_t, mod_t, use_noct):
+    rows = [active_row]
+    for idx in range(96):
+        frac_hr = idx * 0.25
+        if 6.0 <= frac_hr <= 18.0 and peak_irrad > 0.0:
+            sun_shape = math.sin(math.pi * (frac_hr - 6.0) / 12.0)
+            s_irr = peak_irrad * sun_shape
+            s_amb = amb_t - 3.0 + (4.0 * sun_shape)
+            s_mod = estimate_noct_temp(s_amb, s_irr) if use_noct else mod_t
+        else:
+            s_irr = 0.0
+            s_amb = amb_t - 3.0
+            s_mod = s_amb
+        rows.append((s_irr, s_amb, s_mod, frac_hr))
 
-    raw_inputs = np.array([[float(irrad), float(amb_t), float(mod_t), float(hour)]], dtype=np.float32)
-    scaled_inputs = x_scaler.transform(raw_inputs)
-    input_tensor = torch.tensor(scaled_inputs, dtype=torch.float32)
+    raw_mat = np.asarray(rows, dtype=np.float32)
+    scaled_mat = (raw_mat - x_mean) / x_scale
 
     with torch.no_grad():
-        scaled_output = model(input_tensor).numpy()
+        out_scaled = net(torch.from_numpy(scaled_mat)).numpy().ravel()
 
-    raw_kw = float(y_scaler.inverse_transform(scaled_output).item())
-    return max(0.0, raw_kw)
+    out_kw = np.maximum(0.0, out_scaled * y_scale + y_mean)
+    irrad_col = raw_mat[:, 0]
+    out_kw = np.where(irrad_col <= 1e-4, 0.0, out_kw)
+
+    vals = out_kw.tolist()
+    live_kw = float(vals.pop(0))
+    return live_kw, vals
 
 
 def render_html(markup):
@@ -105,145 +177,218 @@ def render_html(markup):
 
 def init_state():
     defaults = {
-        "ui_hour": 13, "ui_irrad": 0.92, "ui_amb": 31.0,
-        "ui_noct": True, "ui_mod": 54.0, "ui_preset": "Clear Noon",
+        "hg_time": "12:30",
+        "hg_irrad": 0.92,
+        "hg_amb": 31.0,
+        "hg_noct": True,
+        "hg_mod": 59.8,
+        "prev_theme": None,
+        "ripple_seq": 0,
     }
-    for key, val in defaults.items():
-        if key not in st.session_state:
-            st.session_state[key] = val
+    for k, v in defaults.items():
+        if k not in st.session_state:
+            st.session_state[k] = v
 
 
-def apply_preset(preset_name):
-    hr, irr, amb, use_noct, mod = PRESETS[preset_name]
-    st.session_state["ui_hour"] = hr
-    st.session_state["ui_irrad"] = irr
-    st.session_state["ui_amb"] = amb
-    st.session_state["ui_noct"] = use_noct
-    st.session_state["ui_mod"] = mod
-    st.session_state["ui_preset"] = preset_name
+def logo_svg(theme):
+    sun_col = theme["accent"]
+    panel_col = theme["secondary"]
+    frame_col = theme["text"]
+    grid_col = theme["card"] if theme["is_light"] else theme["canvas"]
+    glint_col = "#FEF3C7" if theme["is_light"] else "#BAE6FD"
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="24" height="24" shape-rendering="crispEdges">'
+        f'<rect x="14" y="2" width="4" height="4" fill="{sun_col}"/>'
+        f'<rect x="15" y="1" width="2" height="6" fill="{sun_col}"/>'
+        f'<rect x="13" y="3" width="6" height="2" fill="{sun_col}"/>'
+        f'<rect x="12" y="5" width="1" height="1" fill="{sun_col}"/>'
+        f'<rect x="1" y="7" width="13" height="9" fill="{frame_col}"/>'
+        f'<rect x="2" y="8" width="11" height="7" fill="{grid_col}"/>'
+        f'<rect x="2" y="8" width="3" height="3" fill="{panel_col}"/>'
+        f'<rect x="6" y="8" width="3" height="3" fill="{panel_col}"/>'
+        f'<rect x="10" y="8" width="3" height="3" fill="{panel_col}"/>'
+        f'<rect x="11" y="8" width="2" height="1" fill="{glint_col}"/>'
+        f'<rect x="2" y="12" width="3" height="3" fill="{panel_col}"/>'
+        f'<rect x="6" y="12" width="3" height="3" fill="{panel_col}"/>'
+        f'<rect x="10" y="12" width="3" height="3" fill="{panel_col}"/>'
+        f'<rect x="6" y="16" width="3" height="1" fill="{frame_col}"/>'
+        f'<rect x="7" y="17" width="1" height="1" fill="{frame_col}"/>'
+        f'<rect x="4" y="18" width="7" height="1" fill="{frame_col}"/>'
+        "</svg>"
+    )
 
 
-def mark_custom():
-    st.session_state["ui_preset"] = "Custom"
+def thermometer_svg(temp_c, theme):
+    fill_color = theme["alert"] if temp_c >= 60.0 else (theme["accent"] if temp_c >= 42.0 else theme["secondary"])
+    frame_color = theme["muted"]
+    tube_bg = theme["canvas"]
+    tick_color = theme["border"]
+    ratio = min(1.0, max(0.12, (temp_c - 15.0) / 60.0))
+    bar_h = max(2, int(round(ratio * 11)))
+    bar_y = 14 - bar_h
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 24" width="28" height="42" shape-rendering="crispEdges" style="flex-shrink:0;">'
+        f'<rect x="6" y="1" width="4" height="2" fill="{frame_color}"/>'
+        f'<rect x="5" y="2" width="1" height="13" fill="{frame_color}"/>'
+        f'<rect x="10" y="2" width="1" height="13" fill="{frame_color}"/>'
+        f'<rect x="6" y="3" width="4" height="12" fill="{tube_bg}"/>'
+        f'<rect x="7" y="{bar_y}" width="2" height="{bar_h + 2}" fill="{fill_color}"/>'
+        f'<rect x="4" y="15" width="8" height="6" fill="{frame_color}"/>'
+        f'<rect x="5" y="14" width="6" height="8" fill="{frame_color}"/>'
+        f'<rect x="5" y="16" width="6" height="4" fill="{fill_color}"/>'
+        f'<rect x="6" y="15" width="4" height="6" fill="{fill_color}"/>'
+        '<rect x="6" y="16" width="1" height="2" fill="#FEF3C7"/>'
+        f'<rect x="12" y="4" width="2" height="1" fill="{tick_color}"/>'
+        f'<rect x="12" y="7" width="3" height="1" fill="{tick_color}"/>'
+        f'<rect x="12" y="10" width="2" height="1" fill="{tick_color}"/>'
+        "</svg>"
+    )
 
 
-def inject_minimalist_css(p):
+def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_night, theme):
+    if is_night:
+        sky_bands=("#0B1422","#111F33","#162A44","#1D3554","#244062")
+        hill_far,hill_mid,hill_near,hill_stripe="#1C2E3F","#1B3B3A","#142E2C","#1F443F"
+        title_col,sub_col="#F4F6F8","#9FB3C8"; panel_base,panel_glint,panel_frame,line_col="#18283E","#355C85","#6E859E","#9FB3C8"
+    elif amb_temp>=35.0 or mod_temp>=60.0:
+        sky_bands=("#D97724","#E68A2E","#F5B041","#F8C868","#FDE09E")
+        hill_far,hill_mid,hill_near,hill_stripe="#B7953B","#6F8F3D","#4B6B2B","#85A349"
+        title_col,sub_col="#1E1613","#4A3229"; panel_base,panel_glint,panel_frame,line_col="#1E3A5F","#5DADE2","#E2E8F0","#1E293B"
+    elif irrad<0.45:
+        sky_bands=("#527EA3","#6B98BD","#8BB4D4","#AFCDE3","#CFE1EE")
+        hill_far,hill_mid,hill_near,hill_stripe="#5E8B63","#4D8247","#376634","#649956"
+        title_col,sub_col="#1E293B","#334155"; panel_base,panel_glint,panel_frame,line_col="#1C3554","#5DADE2","#CBD5E1","#1E293B"
+    else:
+        sky_bands=("#F5B041","#F8C25C","#FAD67E","#FCE6A6","#FEF3C7")
+        hill_far,hill_mid,hill_near,hill_stripe="#D4A847","#6FA342","#487B32","#84B84E"
+        title_col,sub_col="#1E293B","#475569"; panel_base,panel_glint,panel_frame,line_col="#1D3B60","#5DADE2","#E2E8F0","#1E293B"
+
+    band_h=56
+    band_rects="".join(f'<rect x="0" y="{idx*band_h}" width="480" height="{band_h+2}" fill="{col}"/>' for idx,col in enumerate(sky_bands))
+    if is_night:
+        stars=((38,34,4),(92,62,3),(156,28,4),(218,52,3),(264,24,4),(308,70,3),(344,34,4),(442,46,3),(420,148,3),(280,118,3),(188,132,3),(62,146,3),(332,140,4),(452,110,3))
+        celestial="".join(f'<rect x="{sx}" y="{sy}" width="{sz}" height="{sz}" fill="#FDE68A" opacity="0.9"/>' for sx,sy,sz in stars)+('<rect x="372" y="42" width="38" height="38" fill="#FDE68A"/><rect x="366" y="48" width="50" height="26" fill="#FDE68A"/><rect x="378" y="36" width="26" height="50" fill="#FDE68A"/><rect x="384" y="40" width="32" height="32" fill="#111F33"/><rect x="388" y="36" width="28" height="30" fill="#111F33"/>')
+    else:
+        mode="heat" if amb_temp>=35.0 or mod_temp>=60.0 else ("cloudy" if irrad<0.45 else "sunny")
+        sun_core="#FFFBEB" if mode=="sunny" else ("#FEF3C7" if mode=="heat" else "#F8FAFC")
+        sun_halo="#FDE68A" if mode=="sunny" else ("#F5B041" if mode=="heat" else "#E2E8F0")
+        ray_op="0.26" if mode!="cloudy" else "0.14"
+        clouds='<rect x="286" y="78" width="98" height="22" fill="#E2E8F0"/><rect x="304" y="64" width="58" height="18" fill="#F8FAFC"/><rect x="188" y="122" width="78" height="16" fill="#E2E8F0" opacity="0.9"/><rect x="204" y="110" width="42" height="14" fill="#F8FAFC" opacity="0.9"/>' if mode=="cloudy" else ""
+        celestial=(f'<polygon points="388,78 180,0 248,0" fill="{sun_core}" opacity="{ray_op}"/><polygon points="388,78 38,0 112,0" fill="{sun_core}" opacity="{ray_op}"/><polygon points="388,78 0,88 0,156" fill="{sun_core}" opacity="{ray_op}"/><polygon points="388,78 480,174 480,236" fill="{sun_core}" opacity="{ray_op}"/>'f'<rect x="356" y="44" width="64" height="64" fill="{sun_halo}" opacity="0.45"/><rect x="364" y="52" width="48" height="48" fill="{sun_halo}"/><rect x="370" y="46" width="36" height="60" fill="{sun_halo}"/><rect x="358" y="58" width="60" height="36" fill="{sun_halo}"/><rect x="370" y="58" width="36" height="36" fill="{sun_core}"/><rect x="376" y="52" width="24" height="48" fill="{sun_core}"/><rect x="364" y="64" width="48" height="24" fill="{sun_core}"/>'+clouds)
+
+    landscape=(f'<polygon points="0,262 64,238 144,244 224,264 312,240 402,226 480,244 480,536 0,536" fill="{hill_far}"/><polygon points="270,270 350,244 435,242 480,256 480,280 395,266 310,282" fill="{hill_stripe}" opacity="0.5"/><polygon points="0,278 92,252 186,258 286,286 382,278 480,302 480,536 0,536" fill="{hill_mid}"/><polygon points="0,298 100,274 212,288 316,314 480,328 480,350 300,336 180,310 70,304 0,318" fill="{hill_stripe}" opacity="0.65"/><polygon points="0,338 126,326 266,344 396,350 480,364 480,536 0,536" fill="{hill_near}"/><rect x="18" y="446" width="14" height="9" fill="{hill_mid}"/><rect x="34" y="456" width="18" height="11" fill="{hill_stripe}"/><rect x="440" y="464" width="16" height="9" fill="{hill_mid}"/>')
+
+    def pv_panel(x,y,w,h,skew):
+        p1,p2,p3,p4=f"{x},{y}",f"{x+w},{y-skew}",f"{x+w+18},{y+h-skew}",f"{x+18},{y+h}"
+        ip1,ip2=f"{x+4},{y+3}",f"{x+w-2},{y-skew+3}"; ip3,ip4=f"{x+w+14},{y+h-skew-3}",f"{x+20},{y+h-3}"
+        shadow=f'<polygon points="{x+12},{y+h+11} {x+w+14},{y+h-skew+9} {x+w+22},{y+h-skew+15} {x+18},{y+h+17}" fill="#0D141D" opacity="0.30"/>'
+        lx1,ly1=x+22,y+h-1; lx2,ly2=x+w-6,y+h-skew-1
+        legs=f'<rect x="{lx1}" y="{ly1}" width="4" height="16" fill="#94A3B8"/><rect x="{lx2}" y="{ly2}" width="4" height="15" fill="#94A3B8"/><rect x="{lx1-3}" y="{ly1+14}" width="10" height="3" fill="#64748B"/><rect x="{lx2-3}" y="{ly2+13}" width="10" height="3" fill="#64748B"/>'
+        grids="".join(f'<line x1="{int(x+4+(w-6)*fr)}" y1="{int(y+3-skew*fr)}" x2="{int(x+4+(w-6)*fr)+14}" y2="{int(y+3-skew*fr)+h-6}" stroke="#9FB3C8" stroke-width="1.1" opacity="0.7"/>' for fr in(.25,.5,.75))
+        mid=f'<line x1="{x+11}" y1="{int(y+h*.5)}" x2="{x+w+7}" y2="{int(y-skew+h*.5)}" stroke="#9FB3C8" stroke-width="1.1" opacity="0.7"/>'
+        glint=f'<polygon points="{x+8},{y+5} {x+28},{y+3} {x+40},{y+h-5} {x+22},{y+h-5}" fill="{panel_glint}" opacity="0.38"/>'
+        return shadow+legs+f'<polygon points="{p1} {p2} {p3} {p4}" fill="{panel_frame}" stroke="#1F2D3D" stroke-width="1.5"/> '+f'<polygon points="{ip1} {ip2} {ip3} {ip4}" fill="{panel_base}"/>'+grids+mid+glint
+
+    panels="".join((pv_panel(38,326,68,28,8),pv_panel(118,314,68,28,8),pv_panel(198,302,68,28,8),pv_panel(58,372,82,34,10),pv_panel(154,358,82,34,10),pv_panel(250,344,82,34,10),pv_panel(98,426,100,42,12),pv_panel(214,410,100,42,12),pv_panel(330,394,94,40,12)))
+    out_label=f"Output: {predicted_kw:,.1f} kW"; sun_label=f"Sunlight: {irrad:.2f} kW/m²"; pill_bg=theme["card"]
+    callouts=(f'<polyline points="154,328 178,256 204,256" fill="none" stroke="{line_col}" stroke-width="2"/><rect x="150" y="324" width="7" height="7" fill="{theme["accent"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/><rect x="204" y="237" width="204" height="36" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["accent"]}" stroke-width="2"/><text x="216" y="260" fill="{theme["accent_text"]}" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700">{out_label}</text><polyline points="274,436 292,492 304,492" fill="none" stroke="{line_col}" stroke-width="2"/><rect x="270" y="432" width="7" height="7" fill="{theme["secondary"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/><rect x="304" y="474" width="164" height="36" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["secondary"]}" stroke-width="2"/><text x="315" y="497" fill="{theme["text"]}" font-family="'JetBrains Mono', monospace" font-size="12.5" font-weight="600">{sun_label}</text>')
+    header=(f'<text x="24" y="48" fill="{title_col}" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="800" letter-spacing="0.4">HELIOGRID TELEMETRY</text><text x="24" y="72" fill="{sub_col}" font-family="'JetBrains Mono', monospace" font-size="12.5" font-weight="600" letter-spacing="1.2">PLANT 1 · {time_str} HRS · {amb_temp:.1f}°C AIR</text>')
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 536" width="100%" style="display:block; width:100%; height:auto;" shape-rendering="crispEdges">'+band_rects+celestial+landscape+panels+header+callouts+'</svg>'
+
+
+def build_cycle_curve_svg(curve_kw, active_idx, time_str, active_kw, irrad, theme):
+    w,h=560,212; pad_l,pad_r,pad_t,pad_b=50,18,14,30; plot_w=w-pad_l-pad_r; plot_h=h-pad_t-pad_b
+    y_max=max(PEAK_PLANT_CAPACITY_KW*1.08,max(curve_kw)*1.12,5000)
+    sx=lambda idx:pad_l+(idx/95)*plot_w
+    sy=lambda val:pad_t+plot_h-(min(val,y_max)/y_max)*plot_h
+    step_pts=[]
+    for idx,val in enumerate(curve_kw):
+        px,py=sx(idx),sy(val)
+        if idx>0: step_pts.append(f"{px:.1f},{sy(curve_kw[idx-1]):.1f}")
+        step_pts.append(f"{px:.1f},{py:.1f}")
+    poly=" ".join(step_pts); area=f"{sx(0):.1f},{sy(0):.1f} {poly} {sx(95):.1f},{sy(0):.1f}"
+    grid=""
+    for tick_v in(0,10000,20000,30000):
+        gy=sy(tick_v); lbl=f"{tick_v//1000}k" if tick_v>0 else "0"
+        grid+=f'<line x1="{pad_l}" y1="{gy:.1f}" x2="{w-pad_r}" y2="{gy:.1f}" stroke="{theme["grid"]}" stroke-width="1"/><text x="{pad_l-8}" y="{gy+3.5:.1f}" text-anchor="end" fill="{theme["muted"]}" font-size="10.5">{lbl}</text>'
+    xt=""
+    for tick_idx,tick_lbl in((0,"00:00"),(24,"06:00"),(48,"12:00"),(72,"18:00"),(95,"24:00")):
+        gx=sx(tick_idx); xt+=f'<line x1="{gx:.1f}" y1="{pad_t}" x2="{gx:.1f}" y2="{pad_t+plot_h}" stroke="{theme["grid"]}"/><text x="{gx:.1f}" y="{h-8}" text-anchor="middle" fill="{theme["muted"]}" font-size="10.5">{tick_lbl}</text>'
+    ax,ay=sx(active_idx),sy(active_kw); diamond=f"{ax:.1f},{ay-6.5:.1f} {ax+6.5:.1f},{ay:.1f} {ax:.1f},{ay+6.5:.1f} {ax-6.5:.1f},{ay:.1f}"
+    night=""
+    if irrad<=1e-4:
+        bx,by=pad_l+plot_w*.5,pad_t+plot_h*.48
+        night=f'<rect x="{bx-138:.1f}" y="{by-15:.1f}" width="276" height="30" rx="5" fill="{theme["card"]}" stroke="{theme["border"]}"/><text x="{bx:.1f}" y="{by+4:.1f}" text-anchor="middle" fill="{theme["muted"]}" font-size="11.5">No sunlight simulated — Night Standby active</text>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%"><rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="{theme["plot_bg"]}" stroke="{theme["border"]}"/>{grid}{xt}<polygon points="{area}" fill="{theme["accent"]}" fill-opacity="0.18"/><polyline points="{poly}" fill="none" stroke="{theme["accent"]}" stroke-width="2.3"/><line x1="{ax:.1f}" y1="{sy(0):.1f}" x2="{ax:.1f}" y2="{ay:.1f}" stroke="{theme["alert"]}" stroke-dasharray="3 3"/><polygon points="{diamond}" fill="{theme["alert"]}" stroke="{theme["card"]}"/><title>Selected ({time_str}) — {active_kw:,.1f} kW</title>{night}</svg>'
+
+
+def inject_theme_css(theme,emit_ripple,ripple_id):
+    ripple_css=""; ripple_div=""
+    if emit_ripple:
+        ripple_css=f"@keyframes solarRadialReveal_{ripple_id}{{0%{{clip-path:circle(0% at 28% 45%);opacity:.88}}60%{{opacity:.42}}100%{{clip-path:circle(150% at 28% 45%);opacity:0}}}}#hg-ripple-{ripple_id}{{position:fixed;inset:0;pointer-events:none;z-index:9999;background:{theme['ripple_bg']};animation:solarRadialReveal_{ripple_id} .55s cubic-bezier(.22,1,.36,1) forwards;}}"
+        ripple_div=f'<div id="hg-ripple-{ripple_id}" aria-hidden="true"></div>'
     render_html(f"""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-    header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer {{ display:none !important; }}
-    html, body, .stApp, [data-testid="stAppViewContainer"] {{ background-color:{p['bg']} !important; color:{p['ink']} !important; font-family:'Inter',sans-serif !important; }}
-    .block-container {{ max-width:1260px !important; padding-top:1.35rem !important; padding-bottom:2rem !important; padding-left:2rem !important; padding-right:2rem !important; }}
-    .top-shell {{ display:flex; align-items:center; justify-content:space-between; gap:1rem; background:{p['surface']}; border:1px solid {p['border']}; border-radius:14px; padding:.85rem 1.25rem; margin-bottom:1.15rem; box-shadow:{p['shadow']}; }}
-    .brand-wrap {{ display:flex; align-items:center; gap:.8rem; }}
-    .brand-badge {{ width:38px; height:38px; border-radius:10px; background:{p['accent_soft']}; border:1px solid {p['accent_glow']}; display:flex; align-items:center; justify-content:center; color:{p['accent']}; }}
-    .brand-title {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:1.08rem; font-weight:800; letter-spacing:-.02em; color:{p['ink']}; }}
-    .brand-sub {{ font-size:.76rem; color:{p['muted']}; }}
-    .mode-pill {{ display:inline-flex; align-items:center; gap:.45rem; font-size:.76rem; font-weight:700; padding:.36rem .8rem; border-radius:999px; background:{p['badge_bg']}; color:{p['badge_text']}; border:1px solid {p['badge_border']}; }}
-    .mode-dot {{ width:7px; height:7px; border-radius:50%; background:{p['badge_text']}; }}
-    .arch-card {{ background:{p['surface']}; border:1px solid {p['border']}; border-radius:14px; padding:1.1rem 1.25rem; box-shadow:{p['shadow']}; }}
-    .arch-card-accent {{ border-color:{p['accent']}; box-shadow:{p['shadow']},0 0 0 3px {p['accent_soft']}; }}
-    .kpi-equal {{ min-height:124px; display:flex; flex-direction:column; justify-content:space-between; }}
-    .eyebrow {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:.71rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:{p['muted']}; }}
-    .kpi-num-row {{ display:flex; align-items:baseline; gap:.38rem; margin:.25rem 0; }}
-    .kpi-hero {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:2.05rem; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; color:{p['ink']}; }}
-    .kpi-hero-accent {{ color:{p['accent']}; }}
-    .kpi-unit {{ font-family:'JetBrains Mono',monospace; font-size:.88rem; color:{p['muted']}; }}
-    .kpi-foot {{ font-size:.79rem; color:{p['muted']}; display:flex; align-items:center; justify-content:space-between; }}
-    .cap-track {{ width:100%; height:6px; border-radius:999px; background:{p['surface_alt']}; overflow:hidden; }}
-    .cap-fill {{ height:100%; border-radius:999px; background:linear-gradient(90deg,{p['secondary']},{p['accent']}); }}
-    .scene-frame {{ border-radius:14px; overflow:hidden; border:1px solid {p['border']}; background:{p['surface']}; box-shadow:{p['shadow']}; margin-bottom:.75rem; }}
-    .st-key-card_time, .st-key-card_sun, .st-key-card_amb, .st-key-card_mod, .st-key-card_curve {{ background:{p['surface']} !important; border:1px solid {p['border']} !important; border-radius:14px !important; padding:.85rem 1.1rem !important; box-shadow:{p['shadow']} !important; margin-bottom:.65rem !important; }}
-    .ctrl-row {{ display:flex; justify-content:space-between; align-items:center; }}
-    .ctrl-label {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:.82rem; font-weight:700; color:{p['ink']}; }}
-    .ctrl-val {{ font-family:'JetBrains Mono',monospace; font-size:.84rem; color:{p['accent']}; background:{p['accent_soft']}; padding:.14rem .5rem; border-radius:6px; }}
-    [data-testid="stSliderThumbValue"] {{ display:none !important; }}
-    [data-testid="stSlider"] [role="slider"] {{ background-color:{p['accent']} !important; border:2px solid #fff !important; width:18px !important; height:18px !important; }}
-    .stButton>button {{ border-radius:10px !important; font-family:'Plus Jakarta Sans',sans-serif !important; font-size:.78rem !important; font-weight:700 !important; padding:.44rem .5rem !important; }}
-    @keyframes pulseRing {{ 0%{{r:6;opacity:.75}} 100%{{r:15;opacity:0}} }}
-    .pulse-beacon {{ animation:pulseRing 1.8s cubic-bezier(.22,1,.36,1) infinite; }}
-    </style>
+    header[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],#MainMenu,footer{{display:none!important;height:0!important}}
+    html,body,[data-testid="stAppViewContainer"],[data-testid="stAppViewBlockContainer"],.stApp{{background-color:{theme['canvas']}!important;color:{theme['text']}!important;font-family:'Inter',sans-serif!important}}
+    section[data-testid="stMain"] [data-testid="stMainBlockContainer"],[data-testid="stMainBlockContainer"],.block-container{{padding-top:1rem!important;padding-bottom:1.4rem!important;padding-left:2rem!important;padding-right:2rem!important;max-width:1280px!important;margin:0 auto!important}}
+    [data-testid="stVerticalBlock"]{{gap:.65rem!important}}{ripple_css}
+    .top-nav-shell{{display:flex;align-items:center;justify-content:space-between;background:{theme['nav_bg']};border:2px solid {theme['border']};border-radius:8px;padding:.58rem 1.05rem;margin-bottom:.25rem;box-shadow:0 3px 0 {theme['shadow']}}}
+    .nav-brand{{display:flex;align-items:center;gap:.78rem}}.nav-logo-box{{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:7px;border:2px solid {theme['border']};background:{theme['nav_btn_bg']};box-shadow:0 2px 0 {theme['shadow']};flex-shrink:0}}.nav-title{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.06rem;font-weight:800;color:{theme['text']};line-height:1.18}}.nav-sub{{font-family:'JetBrains Mono',monospace;font-size:.73rem;color:{theme['muted']};letter-spacing:.02em}}
+    .pixel-card{{background:{theme['card']};border:2px solid {theme['border']};border-radius:6px;padding:.88rem 1.05rem;box-shadow:0 3px 0 {theme['shadow']};box-sizing:border-box}}.pixel-card-accent{{border-color:{theme['accent']};box-shadow:0 3px 0 {theme['shadow']},0 0 12px {theme['accent_glow']}}}.pixel-kpi-equal{{height:118px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}}.pixel-card-label{{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:{theme['muted']};white-space:nowrap}}.kpi-row{{display:flex;align-items:baseline;white-space:nowrap}}.kpi-hero-num{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.95rem;font-weight:800;letter-spacing:-.02em;color:{theme['accent_text']};line-height:1.06}}.kpi-num{{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.72rem;font-weight:700;color:{theme['text']};line-height:1.08}}.mono-unit{{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;margin-left:.32rem}}.pixel-kpi-sub{{font-size:.80rem;font-weight:500;color:{theme['muted']};white-space:nowrap}}.pixel-status-badge{{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.71rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:.18rem .52rem;border-radius:4px;white-space:nowrap}}.badge-normal{{background:{theme['secondary_soft']};color:{theme['secondary']};border:1px solid {theme['secondary']}}}.badge-night{{background:{theme['card_alt']};color:{theme['muted']};border:1px solid {theme['border']}}}.badge-alert{{background:{theme['alert_soft']};color:{theme['alert_text']};border:1px solid {theme['alert']}}}
+    .solar-scene-frame{{border:2px solid {theme['border']};border-radius:6px;overflow:hidden;background:{theme['card']};box-shadow:0 3px 0 {theme['shadow']}}}
+    .st-key-ctrl_time_card,.st-key-ctrl_sun_card,.st-key-ctrl_temp_card,.st-key-ctrl_noct_card,.st-key-cycle_curve_card{{background:{theme['card']}!important;border:2px solid {theme['border']}!important;border-radius:6px!important;padding:.72rem .98rem!important;box-shadow:0 3px 0 {theme['shadow']}!important;margin:0!important}}.ctrl-header{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.1rem}}.ctrl-title{{font-size:.83rem;font-weight:600;color:{theme['muted']}}}.ctrl-readout{{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:{theme['text']};white-space:nowrap}}
+    [data-testid="stSliderThumbValue"]{{display:none!important}}[data-testid="stSlider"] [role="slider"]{{background:{theme['accent']}!important;border:2px solid {theme['primary_border']}!important;width:18px!important;height:18px!important;border-radius:4px!important}}[data-testid="stCheckbox"] label,[data-testid="stCheckbox"] p{{color:{theme['text']}!important;font-size:.82rem!important;font-weight:500!important}}
+    </style>{ripple_div}
     """)
 
 
-def build_architectural_solar_svg(predicted_kw, irrad, amb_t, mod_t, hour, mode_key, p):
-    if mode_key == "night":
-        sky_top,sky_mid,sky_bot="#070D19","#0F1D35","#1B3154"; hill_back,hill_front="#111E30","#0C1624"; panel_fill,panel_edge,glint="#172A45","#475569","#38BDF8"; overlay_title,overlay_sub="#F8FAFC","#94A3B8"; pill_bg="rgba(17,24,39,.84)"
-    elif mode_key == "heat":
-        sky_top,sky_mid,sky_bot="#EA580C","#F59E0B","#FEF3C7"; hill_back,hill_front="#9A6B28","#654D27"; panel_fill,panel_edge,glint="#1E3A5F","#E2E8F0","#FDE68A"; overlay_title,overlay_sub="#FFFFFF","rgba(255,255,255,.86)"; pill_bg="rgba(255,255,255,.90)"
-    elif irrad < .40:
-        sky_top,sky_mid,sky_bot="#476A8A","#7FA2C2","#DAE6F2"; hill_back,hill_front="#557A66","#3B5949"; panel_fill,panel_edge,glint="#1E3A5F","#CBD5E1","#93C5FD"; overlay_title,overlay_sub="#FFFFFF","rgba(255,255,255,.88)"; pill_bg="rgba(255,255,255,.90)"
-    else:
-        sky_top,sky_mid,sky_bot="#0284C7","#38BDF8","#E0F2FE"; hill_back,hill_front="#4D7C5D","#335C45"; panel_fill,panel_edge,glint="#17375E","#E2E8F0","#7DD3FC"; overlay_title,overlay_sub="#FFFFFF","rgba(255,255,255,.88)"; pill_bg="rgba(255,255,255,.92)"
-    if mode_key == "night":
-        celestial='<circle cx="388" cy="64" r="24" fill="#FDE68A"/><circle cx="398" cy="56" r="21" fill="#0F1D35"/>'
-    else:
-        sun_progress=min(1.0,max(0.0,(hour-6)/12)); sun_x=95+sun_progress*290; sun_y=128-math.sin(math.pi*sun_progress)*70
-        celestial=f'<circle cx="{sun_x:.1f}" cy="{sun_y:.1f}" r="52" fill="#FEF3C7"/><circle cx="{sun_x:.1f}" cy="{sun_y:.1f}" r="18" fill="#FFFBEB"/>'
-    def panel(x,y,w,h,tilt):
-        return f'<polygon points="{x},{y} {x+w},{y-tilt} {x+w+18},{y+h-tilt} {x+18},{y+h}" fill="{panel_fill}" stroke="{panel_edge}" stroke-width="1.6"/>'
-    panels="".join([panel(46,232,74,26,7),panel(142,222,74,26,7),panel(238,212,74,26,7),panel(68,274,88,32,9),panel(180,262,88,32,9),panel(292,250,88,32,9),panel(112,322,104,36,10),panel(242,308,104,36,10)])
-    return f'<div class="scene-frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 392" width="100%" style="display:block"><defs><linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{sky_top}"/><stop offset="58%" stop-color="{sky_mid}"/><stop offset="100%" stop-color="{sky_bot}"/></linearGradient></defs><rect width="480" height="392" fill="url(#skyGrad)"/>{celestial}<path d="M0,214 Q110,180 235,202 T480,188 L480,392 L0,392 Z" fill="{hill_back}"/><path d="M0,244 Q155,212 310,236 T480,232 L480,392 L0,392 Z" fill="{hill_front}"/>{panels}<text x="24" y="42" fill="{overlay_title}" font-family="sans-serif" font-size="20" font-weight="800">Plant 1 Solar Array</text><text x="24" y="62" fill="{overlay_sub}" font-family="monospace" font-size="11.5">{hour:02d}:00 HRS · {amb_t:.1f}°C AIR · {mod_t:.1f}°C MODULE</text><rect x="24" y="344" width="192" height="34" rx="9" fill="{pill_bg}"/><circle cx="40" cy="361" r="4.5" fill="{p['accent']}"/><text x="52" y="365" fill="{p['ink']}" font-family="monospace" font-size="12">Output: {predicted_kw:,.1f} kW</text></svg></div>'
-
-
-def build_diurnal_curve_svg(hours, kw_values, active_hour, active_kw, p):
-    w,h=560,215; pad_l,pad_r,pad_t,pad_b=52,20,18,32; plot_w=w-pad_l-pad_r; plot_h=h-pad_t-pad_b
-    y_max=max(PLANT_CAPACITY_KW,max(kw_values)*1.12,5000)
-    sx=lambda hr:pad_l+(hr/23)*plot_w
-    sy=lambda val:pad_t+plot_h-(min(val,y_max)/y_max)*plot_h
-    pts=" ".join(f"{sx(hr):.1f},{sy(val):.1f}" for hr,val in zip(hours,kw_values)); area=f"{sx(0):.1f},{sy(0):.1f} {pts} {sx(23):.1f},{sy(0):.1f}"
-    grid="".join(f'<line x1="{pad_l}" y1="{sy(v):.1f}" x2="{w-pad_r}" y2="{sy(v):.1f}" stroke="{p["grid"]}" stroke-dasharray="3 3"/><text x="44" y="{sy(v)+3:.1f}" text-anchor="end" fill="{p["muted"]}" font-size="10">{v//1000 if v else 0}k</text>' for v in (0,10000,20000,29000))
-    xt="".join(f'<text x="{sx(hr):.1f}" y="207" text-anchor="middle" fill="{p["muted"]}" font-size="10">{hr:02d}:00</text>' for hr in (0,6,12,18,23))
-    ax=sx(active_hour); ay=sy(active_kw)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%"><defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{p["accent"]}" stop-opacity=".28"/><stop offset="100%" stop-color="{p["accent"]}" stop-opacity=".01"/></linearGradient></defs>{grid}{xt}<polygon points="{area}" fill="url(#areaFill)"/><polyline points="{pts}" fill="none" stroke="{p["accent"]}" stroke-width="2.6"/><line x1="{ax:.1f}" y1="{sy(0):.1f}" x2="{ax:.1f}" y2="{ay:.1f}" stroke="{p["secondary"]}" stroke-dasharray="3 3"/><circle cx="{ax:.1f}" cy="{ay:.1f}" r="5.5" fill="{p["accent"]}"/></svg>'
-
+render_html('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">')
 
 init_state()
-model,x_scaler,y_scaler=load_trained_artifacts()
-hour_of_day=int(st.session_state["ui_hour"]); irradiation=float(st.session_state["ui_irrad"]); ambient_temp=float(st.session_state["ui_amb"]); use_noct=bool(st.session_state["ui_noct"])
-module_temp=estimate_noct_module_temp(ambient_temp,irradiation) if use_noct else float(st.session_state["ui_mod"])
-mode_key="night" if irradiation<=0 else ("heat" if module_temp>=58 or ambient_temp>=35 else "day")
-palette=PALETTES[mode_key]; inject_minimalist_css(palette)
-predicted_kw=predict_one_hour(model,x_scaler,y_scaler,irradiation,ambient_temp,module_temp,hour_of_day); capacity_pct=min(100,predicted_kw/PLANT_CAPACITY_KW*100)
-sun_icon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>'
-render_html(f'<div class="top-shell"><div class="brand-wrap"><div class="brand-badge">{sun_icon}</div><div><div class="brand-title">SolarBrain Telemetry</div><div class="brand-sub">Plant 1 Photovoltaic AC Power Forecaster · PyTorch ANN (4 &rarr; 16 &rarr; 1)</div></div></div><div class="mode-pill"><span class="mode-dot"></span>{html.escape(palette["mode_label"])}</div></div>')
-left_col,right_col=st.columns((.96,1.04),gap="large")
+net,x_mean,x_scale,y_mean,y_scale=load_engine()
+time_str=str(st.session_state["hg_time"]); hh_str,mm_str=time_str.split(':'); frac_hour=int(hh_str)+int(mm_str)/60.0; active_slot_idx=TIME_SLOTS.index(time_str)
+irrad=float(st.session_state["hg_irrad"]); amb_temp=float(st.session_state["hg_amb"]); use_noct=bool(st.session_state["hg_noct"]); mod_temp=estimate_noct_temp(amb_temp,irrad) if use_noct else float(st.session_state["hg_mod"])
+is_night=irrad<=1e-4
+if is_night: theme_key="night"
+elif amb_temp>=35 or mod_temp>=60: theme_key="heat"
+else: theme_key="day"
+theme=THEMES[theme_key]; emit_ripple=False
+if st.session_state["prev_theme"] is not None and st.session_state["prev_theme"]!=theme_key:
+    st.session_state["ripple_seq"]+=1; emit_ripple=True
+st.session_state["prev_theme"]=theme_key
+inject_theme_css(theme,emit_ripple,int(st.session_state["ripple_seq"]))
+predicted_kw,curve_kw=run_fast_forecast_batch(net,x_mean,x_scale,y_mean,y_scale,(irrad,amb_temp,mod_temp,frac_hour),irrad if irrad>0 else 0,amb_temp,mod_temp,use_noct)
+pct_capacity=predicted_kw/PEAK_PLANT_CAPACITY_KW*100
+render_html(f'<div class="top-nav-shell"><div class="nav-brand"><div class="nav-logo-box">{logo_svg(theme)}</div><div><div class="nav-title">HelioGrid Telemetry</div><div class="nav-sub">PLANT 1 PHOTOVOLTAIC POWER GENERATION FORECASTER</div></div></div><span class="pixel-status-badge {theme["status_cls"]}">{html.escape(theme["status_label"])}</span></div>')
+left_col,right_col=st.columns((1.0,1.0),gap="medium")
 with left_col:
-    render_html(build_architectural_solar_svg(predicted_kw,irradiation,ambient_temp,module_temp,hour_of_day,mode_key,palette))
-    active_preset=st.session_state.get("ui_preset")
-    for col,p_name in zip(st.columns(4,gap="small"),PRESETS):
-        with col: st.button(p_name,key=f"btn_{p_name}",type="primary" if active_preset==p_name else "secondary",use_container_width=True,on_click=apply_preset,args=(p_name,))
-    render_html(f'<div class="arch-card" style="margin-top:.75rem"><div class="eyebrow">Neural Engine Specification</div><div style="display:flex;justify-content:space-between;font-size:.82rem;color:{palette["muted"]}"><span>Architecture: <strong>4 &rarr; 16 &rarr; 1</strong></span><span>Weights: <strong>97 Params</strong></span></div></div>')
+    scene_svg=build_solar_scene_svg(predicted_kw,irrad,amb_temp,mod_temp,time_str,is_night,theme)
+    render_html(f'<div class="solar-scene-frame">{scene_svg}</div>')
 with right_col:
-    kpi_left,kpi_right=st.columns(2,gap="small")
-    with kpi_left:
-        render_html(f'<div class="arch-card arch-card-accent kpi-equal"><div class="eyebrow">Predicted AC Power</div><div><div class="kpi-num-row"><span class="kpi-hero kpi-hero-accent">{predicted_kw:,.1f}</span><span class="kpi-unit">kW</span></div><div class="cap-track"><div class="cap-fill" style="width:{capacity_pct:.1f}%"></div></div></div><div class="kpi-foot"><span>Plant Utilization</span><span>{capacity_pct:.1f}% of 29 MW</span></div></div>')
-    with kpi_right:
-        thermal_note="Auto-estimated via NOCT physics" if use_noct else "Manual module sensor override"
-        render_html(f'<div class="arch-card kpi-equal"><div class="eyebrow">Panel Module Temp</div><div class="kpi-num-row"><span class="kpi-hero">{module_temp:.1f}</span><span class="kpi-unit">°C</span></div><div class="kpi-foot"><span>{html.escape(thermal_note)}</span><span>Δ+{max(0,module_temp-ambient_temp):.1f}°C</span></div></div>')
-    with st.container(key="card_time"):
-        render_html(f'<div class="ctrl-row"><span class="ctrl-label">Hour of Day</span><span class="ctrl-val">{hour_of_day:02d}:00</span></div>')
-        st.slider("Hour of Day",0,23,step=1,key="ui_hour",on_change=mark_custom,label_visibility="collapsed")
-    c_sun,c_amb=st.columns(2,gap="small")
+    kpi1,kpi2=st.columns(2,gap="small")
+    with kpi1:
+        cap_note=f"{pct_capacity:.1f}% of 29.0 MW capacity" if predicted_kw>0 else "0.0% capacity (Night Standby)"
+        render_html(f'<div class="pixel-card pixel-card-accent pixel-kpi-equal"><div class="pixel-card-label">Predicted Power Generated</div><div class="kpi-row"><span class="kpi-hero-num">{predicted_kw:,.1f}</span><span class="mono-unit" style="color:{theme["accent_text"]}">kW</span></div><div class="pixel-kpi-sub">{html.escape(cap_note)}</div></div>')
+    with kpi2:
+        thermo=thermometer_svg(mod_temp,theme)
+        render_html(f'<div class="pixel-card pixel-kpi-equal" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;min-width:0"><div class="pixel-card-label">Panel Temperature</div><div class="kpi-row"><span class="kpi-num">{mod_temp:.1f}</span><span class="mono-unit" style="color:{theme["muted"]}">&deg;C</span></div><div><span class="pixel-status-badge {theme["status_cls"]}">{html.escape(theme["status_label"])}</span></div></div>{thermo}</div>')
+    with st.container(key="ctrl_time_card"):
+        render_html(f'<div class="ctrl-header"><span class="ctrl-title">Time of Day</span><span class="ctrl-readout">{time_str}</span></div>')
+        st.select_slider("Time of Day",options=TIME_SLOTS,key="hg_time",label_visibility="collapsed")
+    c_sun,c_temp=st.columns(2,gap="small")
     with c_sun:
-        with st.container(key="card_sun"):
-            render_html(f'<div class="ctrl-row"><span class="ctrl-label">Solar Irradiance</span><span class="ctrl-val">{irradiation:.2f} kW/m²</span></div>')
-            st.slider("Solar Irradiance",0.0,1.25,step=.01,key="ui_irrad",on_change=mark_custom,label_visibility="collapsed")
-    with c_amb:
-        with st.container(key="card_amb"):
-            render_html(f'<div class="ctrl-row"><span class="ctrl-label">Ambient Air Temp</span><span class="ctrl-val">{ambient_temp:.1f} °C</span></div>')
-            st.slider("Ambient Air Temp",18.0,42.0,step=.5,key="ui_amb",on_change=mark_custom,label_visibility="collapsed")
-    st.toggle("Auto-estimate module temperature from sunlight & air temp (NOCT physics)",key="ui_noct",on_change=mark_custom)
-    if not use_noct:
-        with st.container(key="card_mod"):
-            render_html(f'<div class="ctrl-row"><span class="ctrl-label">Manual Module Temp</span><span class="ctrl-val">{float(st.session_state["ui_mod"]):.1f} °C</span></div>')
-            st.slider("Manual Module Temp",18.0,72.0,step=.5,key="ui_mod",on_change=mark_custom,label_visibility="collapsed")
-    hours_seq=list(range(24)); curve_kw=[]; peak_sun=max(irradiation,.78) if irradiation>0 else 0
-    for h in hours_seq:
-        if 6<=h<=18 and peak_sun>0:
-            sf=math.sin(math.pi*(h-6)/12); h_irr=peak_sun*sf; h_amb=ambient_temp-3.5+4.5*sf; h_mod=estimate_noct_module_temp(h_amb,h_irr)
-        else: h_irr,h_amb,h_mod=0.0,ambient_temp-3.5,ambient_temp-3.5
-        if h==hour_of_day: h_irr,h_amb,h_mod=irradiation,ambient_temp,module_temp
-        curve_kw.append(predict_one_hour(model,x_scaler,y_scaler,h_irr,h_amb,h_mod,h))
-    with st.container(key="card_curve"):
-        render_html(f'<div class="ctrl-row"><span class="eyebrow">24-Hour Diurnal Forecast Profile</span><span>{hour_of_day:02d}:00 ({predicted_kw:,.1f} kW)</span></div>'+build_diurnal_curve_svg(hours_seq,curve_kw,hour_of_day,predicted_kw,palette))
+        with st.container(key="ctrl_sun_card"):
+            render_html(f'<div class="ctrl-header"><span class="ctrl-title">Sunlight Irradiance</span><span class="ctrl-readout">{irrad:.2f} kW/m²</span></div>')
+            st.slider("Sunlight Irradiance",min_value=0.00,max_value=1.30,step=.01,key="hg_irrad",label_visibility="collapsed")
+    with c_temp:
+        with st.container(key="ctrl_temp_card"):
+            render_html(f'<div class="ctrl-header"><span class="ctrl-title">Ambient Air Temp</span><span class="ctrl-readout">{amb_temp:.1f} °C</span></div>')
+            st.slider("Ambient Air Temp",min_value=15.0,max_value=45.0,step=.5,key="hg_amb",label_visibility="collapsed")
+    with st.container(key="ctrl_noct_card"):
+        st.toggle("Auto-calculate panel temperature from sunlight & air temp (NOCT physics)",key="hg_noct")
+        if not use_noct:
+            render_html(f'<div class="ctrl-header" style="margin-top:.25rem"><span class="ctrl-title">Manual Panel Temp</span><span class="ctrl-readout">{float(st.session_state["hg_mod"]):.1f} °C</span></div>')
+            st.slider("Manual Panel Temp",min_value=15.0,max_value=75.0,step=.5,key="hg_mod",label_visibility="collapsed")
+    with st.container(key="cycle_curve_card"):
+        render_html('<div class="ctrl-header" style="margin-bottom:.35rem"><span class="pixel-card-label">24-Hour Power Generation Curve</span>'+f'<span class="ctrl-readout" style="font-size:.78rem;color:{theme["muted"]}">Selected: {time_str} ({predicted_kw:,.1f} kW)</span></div>'+build_cycle_curve_svg(curve_kw,active_slot_idx,time_str,predicted_kw,irrad,theme))

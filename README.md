@@ -3,7 +3,7 @@
 **Team Members:** Boey Zhong Han | Kok Kar Leong | Loo Jia Jun  
 **Course:** SMJE 3203 Artificial Intelligence (MJIIT, UTM · Sem I 2026/2027)
 
-Minimalist **1-Hidden-Layer PyTorch ANN (`4 -> 16 -> 1`, 97 parameters)** for Solar Photovoltaic (PV) AC Power Generation Forecasting on Kaggle Plant 1 telemetry.
+**1-Hidden-Layer PyTorch ANN (`4 -> 16 -> 1`, 97 parameters)** for Solar Photovoltaic (PV) AC Power Generation Forecasting on Kaggle Plant 1 telemetry.
 
 ---
 

@@ -314,78 +314,113 @@ def build_solar_scene_svg(predicted_kw, irrad, amb_temp, mod_temp, time_str, is_
         title_col, sub_col = "#1E293B", "#475569"
         panel_base, panel_glint, panel_frame, line_col = "#1D3B60", "#5DADE2", "#E2E8F0", "#1E293B"
 
-    band_h = 62
-    band_rects = "".join(f'<rect x="0" y="{idx * band_h}" width="480" height="{band_h + 2}" fill="{col}"/>' for idx, col in enumerate(sky_bands))
+    band_h = 68
+    band_rects = "".join(
+        f'<rect x="-200" y="{idx * band_h}" width="880" height="{band_h + 2}" fill="{col}"/>'
+        for idx, col in enumerate(sky_bands)
+    )
 
     if mode == "night":
         n_prog = min(1.0, max(0.0, ((frac_hr - 18.5) % 24.0) / 11.5))
-        mx = int(round(88 + n_prog * 310))
-        my = int(round(132 - math.sin(math.pi * n_prog) * 72))
-        stars = ((38,34,4),(92,62,3),(156,28,4),(218,52,3),(264,24,4),(308,70,3),(344,34,4),(442,46,3),(420,148,3),(280,118,3),(188,132,3),(62,146,3),(332,140,4),(452,110,3))
-        celestial = "".join(f'<rect x="{sx}" y="{sy}" width="{sz}" height="{sz}" fill="#FDE68A" opacity="0.9"/>' for sx,sy,sz in stars) + (
-            f'<rect x="{mx}" y="{my}" width="38" height="38" fill="#FDE68A"/>'
-            f'<rect x="{mx - 6}" y="{my + 6}" width="50" height="26" fill="#FDE68A"/>'
-            f'<rect x="{mx + 6}" y="{my - 6}" width="26" height="50" fill="#FDE68A"/>'
-            f'<rect x="{mx + 12}" y="{my - 2}" width="32" height="32" fill="#111F33"/>'
-            f'<rect x="{mx + 16}" y="{my - 6}" width="28" height="30" fill="#111F33"/>'
+        mx = int(round(92 + n_prog * 296))
+        my = int(round(142 - math.sin(math.pi * n_prog) * 60))
+        stars = ((46,92,3),(104,112,3),(164,86,4),(226,108,3),(284,82,4),(342,118,3),(416,94,3),(398,168,3),(296,156,3),(194,152,3),(74,164,3),(434,138,3))
+        celestial = "".join(
+            f'<rect x="{sx}" y="{sy}" width="{sz}" height="{sz}" fill="#FDE68A" opacity="0.9"/>'
+            for sx, sy, sz in stars
+        ) + (
+            f'<rect x="{mx}" y="{my}" width="34" height="34" fill="#FDE68A"/>'
+            f'<rect x="{mx - 5}" y="{my + 5}" width="44" height="24" fill="#FDE68A"/>'
+            f'<rect x="{mx + 5}" y="{my - 5}" width="24" height="44" fill="#FDE68A"/>'
+            f'<rect x="{mx + 11}" y="{my - 2}" width="28" height="28" fill="#111F33"/>'
+            f'<rect x="{mx + 15}" y="{my - 5}" width="24" height="26" fill="#111F33"/>'
         )
     else:
         d_prog = min(1.0, max(0.0, (frac_hr - 6.0) / 12.5))
-        scx = int(round(76.0 + d_prog * 336.0))
-        scy = int(round(198.0 - math.sin(math.pi * d_prog) * 134.0))
+        scx = int(round(84.0 + d_prog * 312.0))
+        scy = int(round(212.0 - math.sin(math.pi * d_prog) * 124.0))
         sun_core = "#FFFBEB" if mode == "sunny" else ("#FEF3C7" if mode in ("heat", "twilight") else "#F8FAFC")
         sun_halo = "#FDE68A" if mode == "sunny" else ("#F59E0B" if mode in ("heat", "twilight") else "#E2E8F0")
-        ray_op = "0.24" if mode not in ("cloudy", "twilight") else "0.13"
+        ray_op = "0.22" if mode not in ("cloudy", "twilight") else "0.12"
         clouds = (
-            f'<rect x="{scx - 64}" y="{scy + 12}" width="98" height="22" fill="#E2E8F0"/>'
-            f'<rect x="{scx - 46}" y="{scy - 2}" width="58" height="18" fill="#F8FAFC"/>'
-            '<rect x="188" y="122" width="78" height="16" fill="#E2E8F0" opacity="0.9"/>'
+            f'<rect x="{scx - 58}" y="{scy + 12}" width="92" height="20" fill="#E2E8F0"/>'
+            f'<rect x="{scx - 42}" y="{scy - 2}" width="54" height="16" fill="#F8FAFC"/>'
+            '<rect x="188" y="142" width="74" height="15" fill="#E2E8F0" opacity="0.9"/>'
             if mode == "cloudy" else ""
         )
         celestial = (
-            f'<polygon points="{scx},{scy} {max(0, scx - 190)},0 {max(40, scx - 120)},0" fill="{sun_core}" opacity="{ray_op}"/>'
-            f'<polygon points="{scx},{scy} 0,{min(240, scy + 20)} 0,{min(290, scy + 80)}" fill="{sun_core}" opacity="{ray_op}"/>'
-            f'<polygon points="{scx},{scy} 480,{min(240, scy + 40)} 480,{min(290, scy + 96)}" fill="{sun_core}" opacity="{ray_op}"/>'
-            f'<rect x="{scx - 32}" y="{scy - 32}" width="64" height="64" fill="{sun_halo}" opacity="0.45"/>'
-            f'<rect x="{scx - 24}" y="{scy - 24}" width="48" height="48" fill="{sun_halo}"/>'
-            f'<rect x="{scx - 18}" y="{scy - 18}" width="36" height="36" fill="{sun_core}"/>'
+            f'<polygon points="{scx},{scy} {scx - 180},0 {scx - 110},0" fill="{sun_core}" opacity="{ray_op}"/>'
+            f'<polygon points="{scx},{scy} -120,{scy + 20} -120,{scy + 84}" fill="{sun_core}" opacity="{ray_op}"/>'
+            f'<polygon points="{scx},{scy} 600,{scy + 40} 600,{scy + 104}" fill="{sun_core}" opacity="{ray_op}"/>'
+            f'<rect x="{scx - 30}" y="{scy - 30}" width="60" height="60" fill="{sun_halo}" opacity="0.45"/>'
+            f'<rect x="{scx - 22}" y="{scy - 22}" width="44" height="44" fill="{sun_halo}"/>'
+            f'<rect x="{scx - 16}" y="{scy - 16}" width="32" height="32" fill="{sun_core}"/>'
             + clouds
         )
 
-    landscape=(f'<polygon points="0,262 64,238 144,244 224,264 312,240 402,226 480,244 480,584 0,584" fill="{hill_far}"/><polygon points="270,270 350,244 435,242 480,256 480,280 395,266 310,282" fill="{hill_stripe}" opacity="0.5"/><polygon points="0,278 92,252 186,258 286,286 382,278 480,302 480,584 0,584" fill="{hill_mid}"/><polygon points="0,298 100,274 212,288 316,314 480,328 480,350 300,336 180,310 70,304 0,318" fill="{hill_stripe}" opacity="0.65"/><polygon points="0,338 126,326 266,344 396,350 480,364 480,584 0,584" fill="{hill_near}"/><rect x="18" y="446" width="14" height="9" fill="{hill_mid}"/><rect x="34" y="456" width="18" height="11" fill="{hill_stripe}"/><rect x="440" y="464" width="16" height="9" fill="{hill_mid}"/>')
-
-    def pv_panel(x,y,w,h,skew):
-        p1,p2,p3,p4=f"{x},{y}",f"{x+w},{y-skew}",f"{x+w+18},{y+h-skew}",f"{x+18},{y+h}"
-        ip1,ip2=f"{x+4},{y+3}",f"{x+w-2},{y-skew+3}"; ip3,ip4=f"{x+w+14},{y+h-skew-3}",f"{x+20},{y+h-3}"
-        shadow=f'<polygon points="{x+12},{y+h+11} {x+w+14},{y+h-skew+9} {x+w+22},{y+h-skew+15} {x+18},{y+h+17}" fill="#0D141D" opacity="0.30"/>'
-        lx1,ly1=x+22,y+h-1; lx2,ly2=x+w-6,y+h-skew-1
-        legs=f'<rect x="{lx1}" y="{ly1}" width="4" height="16" fill="#94A3B8"/><rect x="{lx2}" y="{ly2}" width="4" height="15" fill="#94A3B8"/><rect x="{lx1-3}" y="{ly1+14}" width="10" height="3" fill="#64748B"/><rect x="{lx2-3}" y="{ly2+13}" width="10" height="3" fill="#64748B"/>'
-        grids="".join(f'<line x1="{int(x+4+(w-6)*fr)}" y1="{int(y+3-skew*fr)}" x2="{int(x+4+(w-6)*fr)+14}" y2="{int(y+3-skew*fr)+h-6}" stroke="#9FB3C8" stroke-width="1.1" opacity="0.7"/>' for fr in(.25,.5,.75))
-        mid=f'<line x1="{x+11}" y1="{int(y+h*.5)}" x2="{x+w+7}" y2="{int(y-skew+h*.5)}" stroke="#9FB3C8" stroke-width="1.1" opacity="0.7"/>'
-        glint=f'<polygon points="{x+8},{y+5} {x+28},{y+3} {x+40},{y+h-5} {x+22},{y+h-5}" fill="{panel_glint}" opacity="0.38"/>'
-        return shadow+legs+f'<polygon points="{p1} {p2} {p3} {p4}" fill="{panel_frame}" stroke="#1F2D3D" stroke-width="1.5"/> '+f'<polygon points="{ip1} {ip2} {ip3} {ip4}" fill="{panel_base}"/>'+grids+mid+glint
-
-    panels="".join((pv_panel(38,326,68,28,8),pv_panel(118,314,68,28,8),pv_panel(198,302,68,28,8),pv_panel(58,372,82,34,10),pv_panel(154,358,82,34,10),pv_panel(250,344,82,34,10),pv_panel(98,426,100,42,12),pv_panel(214,410,100,42,12),pv_panel(330,394,94,40,12)))
-    out_label=f"Output: {predicted_kw:,.1f} kW"; sun_label=f"Sunlight: {irrad:.2f} kW/m²"; pill_bg=theme["card"]
-    callouts = (
-        f'<polyline points="154,328 178,256 204,256" fill="none" stroke="{line_col}" stroke-width="2"/>'
-        f'<rect x="150" y="324" width="7" height="7" fill="{theme["accent"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/>'
-        f'<rect x="204" y="237" width="204" height="36" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["accent"]}" stroke-width="2"/>'
-        f'<text x="216" y="260" fill="{theme["accent_text"]}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">{out_label}</text>'
-        f'<polyline points="274,436 292,492 304,492" fill="none" stroke="{line_col}" stroke-width="2"/>'
-        f'<rect x="270" y="432" width="7" height="7" fill="{theme["secondary"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/>'
-        f'<rect x="304" y="474" width="164" height="36" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["secondary"]}" stroke-width="2"/>'
-        f'<text x="315" y="497" fill="{theme["text"]}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">{sun_label}</text>'
+    landscape = (
+        f'<polygon points="-200,312 64,284 144,290 224,312 312,286 402,272 680,296 680,900 -200,900" fill="{hill_far}"/>'
+        f'<polygon points="270,318 350,290 435,288 680,310 680,336 395,314 310,332" fill="{hill_stripe}" opacity="0.5"/>'
+        f'<polygon points="-200,334 92,304 186,310 286,340 382,332 680,362 680,900 -200,900" fill="{hill_mid}"/>'
+        f'<polygon points="-200,356 100,328 212,344 316,372 680,390 680,414 300,394 180,366 70,360 -200,380" fill="{hill_stripe}" opacity="0.65"/>'
+        f'<polygon points="-200,400 126,384 266,404 396,410 680,430 680,900 -200,900" fill="{hill_near}"/>'
+        f'<rect x="28" y="546" width="14" height="9" fill="{hill_mid}"/>'
+        f'<rect x="44" y="558" width="18" height="11" fill="{hill_stripe}"/>'
+        f'<rect x="424" y="564" width="16" height="9" fill="{hill_mid}"/>'
     )
-    header = (
-        f'<text x="24" y="48" fill="{title_col}" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="800" letter-spacing="0.4">VOLTCAST TELEMETRY</text>'
-        f'<text x="24" y="72" fill="{sub_col}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" letter-spacing="1.2">PLANT 1 · {time_str} HRS · {amb_temp:.1f}°C AIR</text>'
+
+    def pv_panel(x, y, w, h, skew):
+        p1, p2 = f"{x},{y}", f"{x + w},{y - skew}"
+        p3, p4 = f"{x + w + 16},{y + h - skew}", f"{x + 16},{y + h}"
+        ip1, ip2 = f"{x + 4},{y + 3}", f"{x + w - 2},{y - skew + 3}"
+        ip3, ip4 = f"{x + w + 12},{y + h - skew - 3}", f"{x + 18},{y + h - 3}"
+        shadow = f'<polygon points="{x + 10},{y + h + 10} {x + w + 12},{y + h - skew + 8} {x + w + 20},{y + h - skew + 14} {x + 16},{y + h + 16}" fill="#0D141D" opacity="0.30"/>'
+        lx1, ly1 = x + 20, y + h - 1
+        lx2, ly2 = x + w - 6, y + h - skew - 1
+        legs = (
+            f'<rect x="{lx1}" y="{ly1}" width="4" height="15" fill="#94A3B8"/>'
+            f'<rect x="{lx2}" y="{ly2}" width="4" height="14" fill="#94A3B8"/>'
+            f'<rect x="{lx1 - 3}" y="{ly1 + 13}" width="10" height="3" fill="#64748B"/>'
+            f'<rect x="{lx2 - 3}" y="{ly2 + 12}" width="10" height="3" fill="#64748B"/>'
+        )
+        grids = "".join(
+            f'<line x1="{int(x + 4 + (w - 6) * fr)}" y1="{int(y + 3 - skew * fr)}" '
+            f'x2="{int(x + 4 + (w - 6) * fr) + 12}" y2="{int(y + 3 - skew * fr) + h - 6}" '
+            'stroke="#9FB3C8" stroke-width="1.1" opacity="0.7"/>'
+            for fr in (0.25, 0.5, 0.75)
+        )
+        mid_line = f'<line x1="{x + 10}" y1="{int(y + h * 0.5)}" x2="{x + w + 6}" y2="{int(y - skew + h * 0.5)}" stroke="#9FB3C8" stroke-width="1.1" opacity="0.7"/>'
+        glint = f'<polygon points="{x + 8},{y + 5} {x + 26},{y + 3} {x + 38},{y + h - 5} {x + 20},{y + h - 5}" fill="{panel_glint}" opacity="0.38"/>'
+        return shadow + legs + f'<polygon points="{p1} {p2} {p3} {p4}" fill="{panel_frame}" stroke="#1F2D3D" stroke-width="1.5"/>' + f'<polygon points="{ip1} {ip2} {ip3} {ip4}" fill="{panel_base}"/>' + grids + mid_line + glint
+
+    panels = "".join((
+        pv_panel(46,396,66,27,8), pv_panel(124,384,66,27,8), pv_panel(202,372,66,27,8),
+        pv_panel(64,448,80,33,10), pv_panel(158,434,80,33,10), pv_panel(252,420,80,33,10),
+        pv_panel(98,508,96,40,11), pv_panel(210,492,96,40,11), pv_panel(322,476,92,38,11),
+    ))
+
+    out_label = f"Output: {predicted_kw:,.1f} kW"
+    sun_label = f"Sunlight: {irrad:.2f} kW/m²"
+    pill_bg = theme["card"]
+    callouts = (
+        f'<polyline points="160,398 182,326 206,326" fill="none" stroke="{line_col}" stroke-width="1.8"/>'
+        f'<rect x="156" y="394" width="7" height="7" fill="{theme["accent"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/>'
+        f'<rect x="206" y="309" width="186" height="32" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["accent"]}" stroke-width="1.8"/>'
+        f'<text x="218" y="329" fill="{theme["accent_text"]}" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">{out_label}</text>'
+        f'<polyline points="268,518 282,576 294,576" fill="none" stroke="{line_col}" stroke-width="1.8"/>'
+        f'<rect x="264" y="514" width="7" height="7" fill="{theme["secondary"]}" stroke="{theme["canvas"]}" stroke-width="1.5"/>'
+        f'<rect x="294" y="560" width="154" height="32" rx="5" fill="{pill_bg}" fill-opacity="0.96" stroke="{theme["secondary"]}" stroke-width="1.8"/>'
+        f'<text x="305" y="580" fill="{theme["text"]}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">{sun_label}</text>'
+    )
+    header_svg = (
+        f'<text x="28" y="42" fill="{title_col}" font-family="Plus Jakarta Sans, sans-serif" font-size="18.5" font-weight="800" letter-spacing="0.3">VOLTCAST TELEMETRY</text>'
+        f'<text x="28" y="62" fill="{sub_col}" font-family="JetBrains Mono, monospace" font-size="10.8" font-weight="600" letter-spacing="0.9">PLANT 1 · {time_str} HRS · {amb_temp:.1f}°C AIR</text>'
     )
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 584" width="100%" height="100%" '
-        'preserveAspectRatio="xMidYMid slice" style="display:block; width:100%; height:100%;" shape-rendering="crispEdges">'
-        + band_rects + celestial + landscape + panels + header + callouts + "</svg>"
-)
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 640" width="100%" height="100%" '
+        f'preserveAspectRatio="xMidYMin meet" style="display:block; width:100%; height:100%; background:{hill_near};" shape-rendering="crispEdges">'
+        + band_rects + celestial + landscape + panels + header_svg + callouts + "</svg>"
+    )
 
 def build_cycle_curve_svg(curve_kw, active_idx, time_str, active_kw, irrad, theme):
     w,h=560,212; pad_l,pad_r,pad_t,pad_b=50,18,14,30; plot_w=w-pad_l-pad_r; plot_h=h-pad_t-pad_b
